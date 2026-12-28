@@ -1,19 +1,24 @@
 # Digitakt Mod Index
 
-An independent directory of Elektron Digitakt and Digitakt II firmware mods, custom machines, effects, sequencers, stock OS requirements, build-specific hardware test evidence and links to original projects. Not affiliated with Elektron.
+Independent directory of Elektron Digitakt and Digitakt II firmware mods, machines, effects, sequencers, stock OS requirements, and build-specific test evidence. Not affiliated with Elektron.
 
-## Website
-
-- [Interactive index](https://bassimatte.github.io/digitakt-mod-index/)
-- [Readable catalog](https://bassimatte.github.io/digitakt-mod-index/catalog.html)
-- [Machine-readable JSON catalog](https://bassimatte.github.io/digitakt-mod-index/catalog.json)
+- [Interactive website](https://bassimatte.github.io/digitakt-mod-index/)
+- [Firmware compatibility planner](https://bassimatte.github.io/digitakt-mod-index/#planner)
+- [Complete readable catalog](https://bassimatte.github.io/digitakt-mod-index/catalog.html)
+- [Release and audit history](https://bassimatte.github.io/digitakt-mod-index/updates.html)
+- [Atom feed](https://bassimatte.github.io/digitakt-mod-index/updates.xml)
+- [Machine-readable catalog](https://bassimatte.github.io/digitakt-mod-index/catalog.json)
+- [Project and capability data](https://bassimatte.github.io/digitakt-mod-index/discovery.json)
 
 ## Maintenance
 
-The website is static and needs no server, libraries or runtime dependencies. The source of truth is `catalog.js`. Update the visible catalog date in `index.html` when the catalog changes, then regenerate the HTML fallback, full catalog, JSON, sitemap and AI-readable guide:
+No server, account, or build dependencies for visitors. The static index offers capability browsing, verified-evidence filters, device/OS and feature planning, exact-build comparison, shareable URLs, ecosystem navigation, local watchlists, and crawlable project pages. Watchlists are local to the browser; the Atom feed is public. Planner matches are documented capabilities, not firmware packages or guarantees of simultaneous operation. The site does not distribute firmware.
+
+Update catalog.js, the visible audit date in index.html, updates.json and curated tags/dependencies in scripts/discovery-data.mjs as appropriate. Run:
 
 ```sh
 node scripts/build-discovery.mjs
+node scripts/validate.mjs
 ```
 
-Serve the directory with any web server, or on GitHub Pages from the repository root (`main` branch). The existing hosted site can remain online while migration is validated. The project is a directory, not firmware or a firmware distribution service. Original projects retain their own licenses and rights; the catalog does not grant rights to any third-party firmware or media.
+Commit source and all generated files together. See AGENTS.md. Deploy on GitHub Pages at main/root. Original authors retain rights to their firmware and media. Use author instructions for installation and recovery.

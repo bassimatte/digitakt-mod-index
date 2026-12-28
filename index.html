@@ -1,8 +1,5 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- DISCOVERY METADATA START -->
 <title>Digitakt Mod Index – Elektron Digitakt &amp; Digitakt II Firmware Mods</title>
 <meta name="description" content="Independent, searchable directory of Elektron Digitakt and Digitakt II firmware mods, custom machines, effects, sequencers, stock OS requirements, hardware test evidence and original project links.">
@@ -19,207 +16,109 @@
 <link rel="alternate" type="application/json" title="Firmware catalog data" href="https://bassimatte.github.io/digitakt-mod-index/catalog.json">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","@id":"https://bassimatte.github.io/digitakt-mod-index/","url":"https://bassimatte.github.io/digitakt-mod-index/","name":"Digitakt Mod Index – Elektron Digitakt & Digitakt II Firmware Mods","description":"Independent, searchable directory of Elektron Digitakt and Digitakt II firmware mods, custom machines, effects, sequencers, stock OS requirements, hardware test evidence and original project links.","inLanguage":"en","dateModified":"2026-12-28","isPartOf":{"@type":"WebSite","@id":"https://bassimatte.github.io/digitakt-mod-index/#website","url":"https://bassimatte.github.io/digitakt-mod-index/","name":"Digitakt Mod Index"}}</script>
 <!-- DISCOVERY METADATA END -->
-<link rel="stylesheet" href="style.css">
-<script defer src="catalog.js"></script>
-<script defer src="app.js"></script>
-</head>
-<body id="top">
-<header class="top"><div class="wrap bar">
-<a class="brand" href="./"><span class="mark" aria-hidden="true">▦</span> Digitakt Mod Index</a>
-<nav aria-label="Main navigation"><a href="#catalog">Catalog</a><a href="#sources">Sources</a></nav>
-</div></header>
+<link rel="stylesheet" href="style.css"><link rel="alternate" type="application/atom+xml" href="updates.xml" title="Digitakt Mod Index updates">
+<script defer src="catalog.js"></script><script defer src="discovery.js"></script><script defer src="app.js"></script></head>
+<body id="top"><header class="top"><div class="wrap bar"><a class="brand" href="./"><span class="mark" aria-hidden="true">▦</span> Digitakt <span>Mod Index</span></a><nav aria-label="Primary navigation"><a href="#catalog">Explore</a><a href="#planner">Plan</a><a href="#compare">Compare <span id="compare-count"></span></a><a href="#updates">Updates</a><a href="#ecosystem">Ecosystem</a><a href="#watchlist">Watchlist <span id="watch-count"></span></a></nav></div></header>
 <main class="wrap">
-<section class="hero" aria-labelledby="title">
-<div class="intro">
-<p class="eyebrow"><span class="led"></span> Independent firmware directory</p>
-<h1 id="title">Digitakt<br><em>Mod Index.</em></h1>
-<p class="lead">Find firmware mods for Digitakt and Digitakt II. Check the required stock OS, see what ran on hardware, and go straight to the project.</p>
-<a class="jump" href="#catalog">Browse the catalog <span aria-hidden="true">↓</span></a>
-</div>
-<div class="panel" aria-hidden="true">
-<div class="paneltop"><span>FIRMWARE INDEX</span><span>DT / DT II</span></div>
-<div class="display"><div class="wave">
-<i style="--n:12"></i><i style="--n:17"></i><i style="--n:36"></i><i style="--n:69"></i><i style="--n:43"></i><i style="--n:87"></i><i style="--n:51"></i><i style="--n:25"></i><i style="--n:66"></i><i style="--n:50"></i><i style="--n:13"></i><i style="--n:26"></i><i style="--n:46"></i><i style="--n:81"></i><i style="--n:59"></i><i style="--n:25"></i><i style="--n:45"></i><i style="--n:56"></i><i style="--n:32"></i><i style="--n:14"></i><i style="--n:23"></i><i style="--n:47"></i><i style="--n:24"></i><i style="--n:11"></i>
-</div></div>
-<div class="pads"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-</div>
-</section>
-<section class="directory" id="catalog" aria-labelledby="catalog-title">
-<div class="heading"><div><p class="eyebrow">Catalog updated · 28 Dec 2026</p><h2 id="catalog-title">Firmware catalog</h2></div></div>
-<form id="filters" role="search" aria-label="Filter the firmware catalog">
-<div class="controls">
-<label class="search">Search projects<input id="q" type="search" placeholder="Try CFADE, Plaits or polyphony"></label>
-<label>Device<select id="model"><option value="">All devices</option></select></label>
-<label>Stock OS<select id="os"><option value="">All versions</option></select></label>
-<label>Category<select id="kind"><option value="">All categories</option></select></label>
-<label>Test evidence<select id="proof"><option value="">All evidence</option></select></label>
-</div>
-<div class="result-line"><span id="result" role="status"></span><button type="reset" id="reset">Clear filters</button></div>
-</form>
-<p class="catalog-help">Select a project to show its builds, modules, tools and test notes. <a href="catalog.html">Full readable catalog</a> · <a href="catalog.json">Catalog data (JSON)</a></p>
+<section class="hero"><div><p class="eyebrow">Independent firmware directory</p><h1>Find your next<br><em>Digitakt upgrade.</em></h1><p class="intro">Explore community firmware, custom machines, effects and tools for Digitakt and Digitakt II. Find the features you want, then check the exact OS and test evidence.</p><div class="actions"><a class="button primary" href="#planner">Find mods for my Digitakt →</a><a class="button" href="#catalog">Explore all projects</a></div></div><aside class="hero-stats"><p class="eyebrow">Catalog updated · 28 Dec 2026</p><div class="stats"><div><strong id="project-count">84</strong><span>projects</span></div><div><strong id="entry-count">138</strong><span>builds & modules</span></div><div><strong>2</strong><span>devices</span></div></div><p class="muted">Exact build evidence, not a blanket compatibility promise.</p><a href="#updates">Latest catalog changes →</a></aside></section>
+<section class="pane" id="capabilities"><div class="section-head"><div><p class="eyebrow">Discover by goal</p><h2>What do you want to make?</h2></div><a href="#catalog">All projects →</a></div><div id="categories" class="category-grid"></div></section>
+<section class="pane" id="catalog"><div class="section-head"><div><p class="eyebrow">Explore the index</p><h2>Firmware catalog</h2></div><div><a href="catalog.html">Full readable catalog</a> · <a href="catalog.json">JSON</a></div></div>
+<form id="filters" class="controls"><label class="search">Search features, names or authors<input id="q" type="search" placeholder="e.g. granular, Plaits, 1.17" autocomplete="off"></label><label>Device<select id="model"><option value="">All devices</option></select></label><label>Stock OS<select id="os"><option value="">Any OS</option></select></label><label>Capability<select id="cap"><option value="">All capabilities</option></select></label><label>Project type<select id="kind"><option value="">All types</option></select></label><label>Test evidence<select id="proof"><option value="">All evidence</option></select></label><label>Sort<select id="sort"><option value="">A–Z</option><option value="hardware">Hardware reports first</option><option value="recent">Recently audited</option></select></label><button type="reset">Reset</button></form>
+<div class="catalog-toolbar"><p id="result" role="status"></p><p><a href="#compare">Compare selected builds →</a></p></div><p class="catalog-help muted">Expand a project to inspect its exact builds and evidence. Select individual builds for comparison.</p>
 <noscript><p>JavaScript enables filtering. The <a href="catalog.html">complete readable catalog</a> is available without it.</p></noscript>
 <div id="entries" aria-label="Firmware projects">
 <!-- STATIC CATALOG START -->
-<p>138 firmware builds, modules and tools, last updated 28 Dec 2026. <a href="catalog.html">Read the full catalog with compatibility, evidence and links.</a></p>
-<h3>Digitakt MK1 firmware mods</h3>
-<ul><li><a href="catalog.html#mk1-amp-plus">AMP+ 0.2</a> – Module</li>
-<li><a href="catalog.html#cc-assignment-names-takt1ccname-cc-recall">CC Assignment Names</a> – Firmware</li>
-<li><a href="catalog.html#project-cc-recall">CC Recall</a> – Firmware</li>
-<li><a href="catalog.html#crossfader">Crossfader</a> – Firmware</li>
-<li><a href="catalog.html#mk1-delay-plus">DELAY+ 0.23</a> – Module</li>
-<li><a href="catalog.html#digi-cmi">Digi CMI</a> – Firmware</li>
-<li><a href="catalog.html#digi-expression">Digi Expression</a> – Firmware</li>
-<li><a href="catalog.html#digi-perform-euclidean-sequencing-midi-retrig-per-step-note-accumulator">Digi Perform</a> – Firmware</li>
-<li><a href="catalog.html#digi1-mods">digi1_mods</a> – Firmware</li>
-<li><a href="catalog.html#digicandy-v1-0">DigiCandy v1.0</a> – Firmware</li>
-<li><a href="catalog.html#project-digichain">digichain</a> – Firmware</li>
-<li><a href="catalog.html#digidrum">Digidrum</a> – Firmware</li>
-<li><a href="catalog.html#digifilter-filter-filter-fx">DigiFilter</a> – Firmware</li>
-<li><a href="catalog.html#project-digigrain">digigrain</a> – Firmware</li>
-<li><a href="catalog.html#digihealth-digirta-digitakt-led-colours">digihealth</a> – Firmware</li>
-<li><a href="catalog.html#diginular-digigrain">diginular</a> – Firmware</li>
-<li><a href="catalog.html#project-digipools">DigiPools</a> – Firmware</li>
-<li><a href="catalog.html#project-digirta">digirta</a> – Firmware</li>
-<li><a href="catalog.html#digiseq-digisnake-direct-jump-trig-pages">DIGISEQ</a> – Firmware</li>
-<li><a href="catalog.html#digislicer-v2-5">DIGISLICER v2.5</a> – Firmware</li>
-<li><a href="catalog.html#project-digisnake">DIGISNAKE</a> – Firmware</li>
-<li><a href="catalog.html#digisophie-string-dt-fm">Digisophie</a> – Firmware</li>
-<li><a href="catalog.html#digisplash-v1-2">DigiSplash v1.2</a> – Firmware</li>
-<li><a href="catalog.html#project-digitakt-integrated-sidecar">Digitakt integrated sidecar</a> – Firmware</li>
-<li><a href="catalog.html#project-digitakt-led-colours">Digitakt LED Colours</a> – Firmware</li>
-<li><a href="catalog.html#mk1-qol">Digitakt MK1 QoL 1.5.0</a> – Module</li>
-<li><a href="catalog.html#project-direct-jump">DIRECT JUMP</a> – Firmware</li>
-<li><a href="catalog.html#dt-og">DT OG++</a> – Firmware</li>
-<li><a href="catalog.html#project-dt-fm">DT-FM</a> – Firmware</li>
-<li><a href="catalog.html#project-euclidean-sequencing">Euclidean Sequencing</a> – Firmware</li>
-<li><a href="catalog.html#project-filter">Filter+</a> – Firmware</li>
-<li><a href="catalog.html#project-filter-fx">Filter+FX</a> – Firmware</li>
-<li><a href="catalog.html#project-flex">Flex+</a> – Firmware</li>
-<li><a href="catalog.html#fx-track-input-pre-fader-sends-digichain">FX Track</a> – Firmware</li>
-<li><a href="catalog.html#mk1-gestalt">GESTALT 1.0</a> – Module</li>
-<li><a href="catalog.html#mk1-glide">GLIDE 0.4</a> – Module</li>
-<li><a href="catalog.html#project-input-pre-fader-sends">Input Pre-Fader Sends</a> – Firmware</li>
-<li><a href="catalog.html#live-looper">Live Looper</a> – Firmware</li>
-<li><a href="catalog.html#mk1-lyra">LYRA 0.5</a> – Module</li>
-<li><a href="catalog.html#mk1-mashup">MASHUP 0.8</a> – Module</li>
-<li><a href="catalog.html#project-midi-retrig">MIDI Retrig</a> – Firmware</li>
-<li><a href="catalog.html#project-modeldigi">ModelDigi</a> – Firmware</li>
-<li><a href="catalog.html#mk1-mute-plus">MUTE+ 0.7</a> – Module</li>
-<li><a href="catalog.html#neighbor-flex">NEIGHBOR</a> – Firmware</li>
-<li><a href="catalog.html#ob-1-modeldigi-x0x-say-it">OB-1</a> – Firmware</li>
-<li><a href="catalog.html#project-per-step-note-accumulator">Per-step Note Accumulator</a> – Firmware</li>
-<li><a href="catalog.html#project-pump">PUMP</a> – Firmware</li>
-<li><a href="catalog.html#ram-record-and-playback">RAM Record and Playback</a> – Firmware</li>
-<li><a href="catalog.html#reslicer-digipools">reslicer</a> – Firmware</li>
-<li><a href="catalog.html#sample-snap-and-crossfade">Sample Snap and Crossfade</a> – Firmware</li>
-<li><a href="catalog.html#project-say-it">SAY IT</a> – Firmware</li>
-<li><a href="catalog.html#sidecar-for-digitakt-digitakt-integrated-sidecar">Sidecar for Digitakt</a> – Firmware</li>
-<li><a href="catalog.html#project-string">STRING</a> – Firmware</li>
-<li><a href="catalog.html#project-takt1ccname">takt1ccname</a> – Firmware</li>
-<li><a href="catalog.html#tone-fx-pump">Tone+FX</a> – Firmware</li>
-<li><a href="catalog.html#project-trig-pages">TRIG pages</a> – Firmware</li>
-<li><a href="catalog.html#vampire-manga-os">Vampire Manga OS</a> – Firmware</li>
-<li><a href="catalog.html#mk1-verb-plus">VERB+ 0.26.1</a> – Module</li>
-<li><a href="catalog.html#project-x0x">x0x</a> – Firmware</li></ul>
-<h3>Digitakt II firmware mods</h3>
-<ul><li><a href="catalog.html#advanced-sequencer-0-2-6">Advanced Sequencer 0.2.6-experimental</a> – Module · Advanced Sequencer</li>
-<li><a href="catalog.html#modwerk-airwindows-chorus">Air Chorus 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#all-in-one-development-checkpoint">All-in-One development checkpoint</a> – Research</li>
-<li><a href="catalog.html#all-in-one-v0-3-0-beta-r2">All-in-One v0.3.0 beta r2</a> – Firmware</li>
-<li><a href="catalog.html#analog">Analog</a> – Module · digikit</li>
-<li><a href="catalog.html#digikit-ascend">Ascend 0.1.0</a> – Module · digikit</li>
-<li><a href="catalog.html#bass-drum">Bass Drum</a> – Module · digikit</li>
-<li><a href="catalog.html#boot-screen">Boot screen</a> – Module · digikit</li>
-<li><a href="catalog.html#modwerk-chord-arp">Chord Arp 0.1.1</a> – Module · Modwerk</li>
-<li><a href="catalog.html#cloudy-granular-engine">Cloudy granular engine</a> – Research</li>
-<li><a href="catalog.html#d-j-vu-oneshot-zoom-v0-2-0-beta">Déjà Vu + ONESHOT Zoom v0.2.0 beta</a> – Firmware</li>
-<li><a href="catalog.html#digi2core-2-6-1">Digi2Core: machines-dt2 0.2 / sdk-dt2 0.3</a> – Tool · Digi2Core</li>
-<li><a href="catalog.html#digi2digiseq-0-5">Digi2Digiseq 0.6.1</a> – Module · Digi2Core</li>
-<li><a href="catalog.html#digi2elixirpotionsdrum-0-2-0">Digi2ElixirPotionsDRUM 0.3.1</a> – Module · Digi2Core</li>
-<li><a href="catalog.html#digi2macroosc-0-4-0">Digi2MacroOSC 0.5.1</a> – Module · Digi2Core</li>
-<li><a href="catalog.html#digi2sophie-0-1-0">Digi2Sophie 0.2.1</a> – Module · Digi2Core</li>
-<li><a href="catalog.html#digi2string-0-2-0">Digi2String 0.3.1</a> – Module · Digi2Core</li>
-<li><a href="catalog.html#digikit">digikit</a> – Tool</li>
-<li><a href="catalog.html#digimod-0-2-0">digimod 0.2.0</a> – Firmware</li>
-<li><a href="catalog.html#digimod-advanced-stretching">digimod Advanced Stretching</a> – Research</li>
-<li><a href="catalog.html#digisplash-ii">DigiSplash-II</a> – Firmware</li>
-<li><a href="catalog.html#digitakt-ii-firmware-research">Digitakt II firmware research</a> – Research</li>
-<li><a href="catalog.html#digitakt-ii-qol-1-0-0">Digitakt II QoL 1.0.0</a> – Firmware · Digitakt II QoL</li>
-<li><a href="catalog.html#digitakt-mods-v1-0">digitakt-mods v1.0</a> – Tool</li>
-<li><a href="catalog.html#digitakt2-perform-v1-0">digitakt2-perform v1.0</a> – Firmware</li>
-<li><a href="catalog.html#dt2-base-expander-0-2-0">DT2 Base Expander 0.2.0</a> – Tool · Advanced Sequencer</li>
-<li><a href="catalog.html#dt2-machine-lab">DT2 Machine Lab</a> – Research</li>
-<li><a href="catalog.html#dt2-capicola-retained-source">dt2-capicola retained source</a> – Research</li>
-<li><a href="catalog.html#elekloader-dt2-development">elekloader DT2 core 1.2 (released)</a> – Tool · elekloader</li>
-<li><a href="catalog.html#elekloader-v0-10-0">elekloader v0.12.1</a> – Tool · elekloader</li>
-<li><a href="catalog.html#elektron-emu">elektron-emu</a> – Research</li>
-<li><a href="catalog.html#elektron-firmware-tool">elektron-firmware-tool</a> – Tool</li>
-<li><a href="catalog.html#euc-v0-2-0">EUC+ v0.2.0</a> – Firmware</li>
-<li><a href="catalog.html#modwerk-euclidean-scale">Euclidean Scale 0.2.1</a> – Module · Modwerk</li>
-<li><a href="catalog.html#fast-usb">Fast USB</a> – Module · digikit</li>
-<li><a href="catalog.html#modwerk-fet76">FET76 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#frequency-shifter">Frequency shifter</a> – Module · digikit</li>
-<li><a href="catalog.html#modwerk-fuzzbox">Fuzzbox 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#hidden-splash-screens">Hidden splash screens</a> – Firmware</li>
-<li><a href="catalog.html#digikit-lfo-shapes-1">LFO Shapes 1</a> – Module · digikit</li>
-<li><a href="catalog.html#modwerk-lofi2">LOFI2 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#modwerk-loop">LOOP 0.1.0-experimental.4</a> – Module · Modwerk</li>
-<li><a href="catalog.html#modwerk-mackity">Mackity 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#macro-mode">macro-mode</a> – Firmware</li>
-<li><a href="catalog.html#digikit-mantra">Mantra 0.1.0</a> – Module · digikit</li>
-<li><a href="catalog.html#mezclando-extended">Mezclando extended</a> – Research</li>
-<li><a href="catalog.html#mezclando-v1-0-0">Mezclando v1.0.0</a> – Firmware</li>
-<li><a href="catalog.html#modwerk-midiverb">Midiverb I/II 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#digikit-module-compiler">Module Compiler 60c486a5056d</a> – Tool · digikit</li>
-<li><a href="catalog.html#modwerk">Modwerk</a> – Tool</li>
-<li><a href="catalog.html#musical-wave-d-j-vu-0-1">Musical WAVE / Déjà Vu 0.1</a> – Module · digimod</li>
-<li><a href="catalog.html#modwerk-mute-latch">Mute Latch 0.1.0</a> – Module · Modwerk</li>
-<li><a href="catalog.html#one-shot-zoom-0-1">One-Shot Zoom 0.1</a> – Module · digimod</li>
-<li><a href="catalog.html#overdrive-curves">Overdrive curves</a> – Module · digikit</li>
-<li><a href="catalog.html#phase-dist">Phase Dist</a> – Module · digikit</li>
-<li><a href="catalog.html#modwerk-phaser">Phaser 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#plaits-0-2">Plaits 0.2</a> – Module · digimod</li>
-<li><a href="catalog.html#pluck">PLUCK</a> – Module · digikit</li>
-<li><a href="catalog.html#polyphony-0-2-0">Polyphony 0.2.0</a> – Module · digimod</li>
-<li><a href="catalog.html#digikit-project-manager">Project manager 0.1.0</a> – Module · digikit</li>
-<li><a href="catalog.html#remote-control-debug-log-probe-collector">Remote control / Debug log / Probe collector</a> – Module · digikit</li>
-<li><a href="catalog.html#modwerk-resonator">Resonator 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#sample-editing-pack">Sample Editing Pack</a> – Firmware</li>
-<li><a href="catalog.html#modwerk-scat-johnson">Scat Johnson 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#digikit-shortcut-manager">Shortcut Manager 0.1.0</a> – Module · digikit</li>
-<li><a href="catalog.html#shot">SHOT</a> – Module · digikit</li>
-<li><a href="catalog.html#space-17-1">space 17.1</a> – Firmware</li>
-<li><a href="catalog.html#system-load-0-3">System Load 0.3</a> – Module · digimod</li>
-<li><a href="catalog.html#tb303">TB303</a> – Module · digikit</li>
-<li><a href="catalog.html#telos-digitakt-ii">TELOS 0.4 — Digitakt II</a> – Tool · TELOS</li>
-<li><a href="catalog.html#digikit-track-manager">Track manager 0.1.1</a> – Module · digikit</li>
-<li><a href="catalog.html#modwerk-track-names">Track Names 0.1.3</a> – Module · Modwerk</li>
-<li><a href="catalog.html#digikit-track-solo">Track solo 0.1.0</a> – Module · digikit</li>
-<li><a href="catalog.html#modwerk-transient">Transient 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#modwerk-tuned-comb">Tuned Comb 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#modwerk-flanger">TZ Flanger 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#modwerk-vca160">VCA160 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#modwerk-vibrato">Vibrato 0.1.0-experimental</a> – Module · Modwerk</li>
-<li><a href="catalog.html#xslice">XSLICE</a> – Research</li></ul>
+<p>84 projects · 138 builds, modules and tools, last updated 28 Dec 2026. <a href="catalog.html">Read the full catalog with compatibility, evidence and links.</a></p><ul class="static-projects"><li><a href="projects/advanced-sequencer.html">Advanced Sequencer</a> · 2 record(s)</li>
+<li><a href="projects/all-in-one.html">All-in-One</a> · 2 record(s)</li>
+<li><a href="projects/mk1-amp-plus.html">AMP+ 0.2</a> · 1 record(s)</li>
+<li><a href="projects/cc-assignment-names-takt1ccname-cc-recall.html">CC Assignment Names</a> · 1 record(s)</li>
+<li><a href="projects/project-cc-recall.html">CC Recall</a> · 1 record(s)</li>
+<li><a href="projects/cloudy-granular-engine.html">Cloudy granular engine</a> · 1 record(s)</li>
+<li><a href="projects/crossfader.html">Crossfader</a> · 1 record(s)</li>
+<li><a href="projects/d-j-vu-oneshot-zoom-v0-2-0-beta.html">Déjà Vu + ONESHOT Zoom v0.2.0 beta</a> · 1 record(s)</li>
+<li><a href="projects/mk1-delay-plus.html">DELAY+ 0.23</a> · 1 record(s)</li>
+<li><a href="projects/digi-cmi.html">Digi CMI</a> · 1 record(s)</li>
+<li><a href="projects/digi-expression.html">Digi Expression</a> · 1 record(s)</li>
+<li><a href="projects/digi-perform-euclidean-sequencing-midi-retrig-per-step-note-accumulator.html">Digi Perform</a> · 1 record(s)</li>
+<li><a href="projects/digi1-mods.html">digi1_mods</a> · 1 record(s)</li>
+<li><a href="projects/digi2core.html">Digi2Core</a> · 6 record(s)</li>
+<li><a href="projects/digicandy-v1-0.html">DigiCandy v1.0</a> · 1 record(s)</li>
+<li><a href="projects/project-digichain.html">digichain</a> · 1 record(s)</li>
+<li><a href="projects/digidrum.html">Digidrum</a> · 1 record(s)</li>
+<li><a href="projects/digifilter-filter-filter-fx.html">DigiFilter</a> · 1 record(s)</li>
+<li><a href="projects/project-digigrain.html">digigrain</a> · 1 record(s)</li>
+<li><a href="projects/digihealth-digirta-digitakt-led-colours.html">digihealth</a> · 1 record(s)</li>
+<li><a href="projects/digikit.html">digikit</a> · 21 record(s)</li>
+<li><a href="projects/digimod.html">digimod</a> · 7 record(s)</li>
+<li><a href="projects/diginular-digigrain.html">diginular</a> · 1 record(s)</li>
+<li><a href="projects/project-digipools.html">DigiPools</a> · 1 record(s)</li>
+<li><a href="projects/project-digirta.html">digirta</a> · 1 record(s)</li>
+<li><a href="projects/digiseq-digisnake-direct-jump-trig-pages.html">DIGISEQ</a> · 1 record(s)</li>
+<li><a href="projects/digislicer-v2-5.html">DIGISLICER v2.5</a> · 1 record(s)</li>
+<li><a href="projects/project-digisnake.html">DIGISNAKE</a> · 1 record(s)</li>
+<li><a href="projects/digisophie-string-dt-fm.html">Digisophie</a> · 1 record(s)</li>
+<li><a href="projects/digisplash-v1-2.html">DigiSplash v1.2</a> · 1 record(s)</li>
+<li><a href="projects/digisplash-ii.html">DigiSplash-II</a> · 1 record(s)</li>
+<li><a href="projects/digitakt-ii-firmware-research.html">Digitakt II firmware research</a> · 1 record(s)</li>
+<li><a href="projects/digitakt-ii-qol.html">Digitakt II QoL</a> · 1 record(s)</li>
+<li><a href="projects/project-digitakt-integrated-sidecar.html">Digitakt integrated sidecar</a> · 1 record(s)</li>
+<li><a href="projects/project-digitakt-led-colours.html">Digitakt LED Colours</a> · 1 record(s)</li>
+<li><a href="projects/mk1-qol.html">Digitakt MK1 QoL 1.5.0</a> · 1 record(s)</li>
+<li><a href="projects/digitakt-mods-v1-0.html">digitakt-mods v1.0</a> · 1 record(s)</li>
+<li><a href="projects/digitakt2-perform-v1-0.html">digitakt2-perform v1.0</a> · 1 record(s)</li>
+<li><a href="projects/project-direct-jump.html">DIRECT JUMP</a> · 1 record(s)</li>
+<li><a href="projects/dt-og.html">DT OG++</a> · 1 record(s)</li>
+<li><a href="projects/project-dt-fm.html">DT-FM</a> · 1 record(s)</li>
+<li><a href="projects/dt2-machine-lab.html">DT2 Machine Lab</a> · 1 record(s)</li>
+<li><a href="projects/dt2-capicola-retained-source.html">dt2-capicola retained source</a> · 1 record(s)</li>
+<li><a href="projects/elekloader.html">elekloader</a> · 2 record(s)</li>
+<li><a href="projects/elektron-emu.html">elektron-emu</a> · 1 record(s)</li>
+<li><a href="projects/elektron-firmware-tool.html">elektron-firmware-tool</a> · 1 record(s)</li>
+<li><a href="projects/euc-v0-2-0.html">EUC+ v0.2.0</a> · 1 record(s)</li>
+<li><a href="projects/project-euclidean-sequencing.html">Euclidean Sequencing</a> · 1 record(s)</li>
+<li><a href="projects/project-filter.html">Filter+</a> · 1 record(s)</li>
+<li><a href="projects/project-filter-fx.html">Filter+FX</a> · 1 record(s)</li>
+<li><a href="projects/project-flex.html">Flex+</a> · 1 record(s)</li>
+<li><a href="projects/fx-track-input-pre-fader-sends-digichain.html">FX Track</a> · 1 record(s)</li>
+<li><a href="projects/mk1-gestalt.html">GESTALT 1.0</a> · 1 record(s)</li>
+<li><a href="projects/mk1-glide.html">GLIDE 0.4</a> · 1 record(s)</li>
+<li><a href="projects/hidden-splash-screens.html">Hidden splash screens</a> · 1 record(s)</li>
+<li><a href="projects/project-input-pre-fader-sends.html">Input Pre-Fader Sends</a> · 1 record(s)</li>
+<li><a href="projects/live-looper.html">Live Looper</a> · 1 record(s)</li>
+<li><a href="projects/mk1-lyra.html">LYRA 0.5</a> · 1 record(s)</li>
+<li><a href="projects/macro-mode.html">macro-mode</a> · 1 record(s)</li>
+<li><a href="projects/mk1-mashup.html">MASHUP 0.8</a> · 1 record(s)</li>
+<li><a href="projects/mezclando.html">Mezclando</a> · 2 record(s)</li>
+<li><a href="projects/project-midi-retrig.html">MIDI Retrig</a> · 1 record(s)</li>
+<li><a href="projects/project-modeldigi.html">ModelDigi</a> · 1 record(s)</li>
+<li><a href="projects/modwerk.html">Modwerk</a> · 20 record(s)</li>
+<li><a href="projects/mk1-mute-plus.html">MUTE+ 0.7</a> · 1 record(s)</li>
+<li><a href="projects/neighbor-flex.html">NEIGHBOR</a> · 1 record(s)</li>
+<li><a href="projects/ob-1-modeldigi-x0x-say-it.html">OB-1</a> · 1 record(s)</li>
+<li><a href="projects/project-per-step-note-accumulator.html">Per-step Note Accumulator</a> · 1 record(s)</li>
+<li><a href="projects/project-pump.html">PUMP</a> · 1 record(s)</li>
+<li><a href="projects/ram-record-and-playback.html">RAM Record and Playback</a> · 1 record(s)</li>
+<li><a href="projects/reslicer-digipools.html">reslicer</a> · 1 record(s)</li>
+<li><a href="projects/sample-editing-pack.html">Sample Editing Pack</a> · 1 record(s)</li>
+<li><a href="projects/sample-snap-and-crossfade.html">Sample Snap and Crossfade</a> · 1 record(s)</li>
+<li><a href="projects/project-say-it.html">SAY IT</a> · 1 record(s)</li>
+<li><a href="projects/sidecar-for-digitakt-digitakt-integrated-sidecar.html">Sidecar for Digitakt</a> · 1 record(s)</li>
+<li><a href="projects/space-17-1.html">space 17.1</a> · 1 record(s)</li>
+<li><a href="projects/project-string.html">STRING</a> · 1 record(s)</li>
+<li><a href="projects/project-takt1ccname.html">takt1ccname</a> · 1 record(s)</li>
+<li><a href="projects/telos.html">TELOS</a> · 1 record(s)</li>
+<li><a href="projects/tone-fx-pump.html">Tone+FX</a> · 1 record(s)</li>
+<li><a href="projects/project-trig-pages.html">TRIG pages</a> · 1 record(s)</li>
+<li><a href="projects/vampire-manga-os.html">Vampire Manga OS</a> · 1 record(s)</li>
+<li><a href="projects/mk1-verb-plus.html">VERB+ 0.26.1</a> · 1 record(s)</li>
+<li><a href="projects/project-x0x.html">x0x</a> · 1 record(s)</li></ul>
 <!-- STATIC CATALOG END -->
 </div>
-<p id="empty" hidden>No matches. Try a different search or clear the filters.</p>
-</section>
-<section class="guide" id="sources" aria-labelledby="source-title">
-<p class="eyebrow">Coverage</p><h2 id="source-title">Sources and compatibility</h2>
-<p>The catalog covers public Digitakt firmware projects and build paths from the November 12 audit, with updates through December 28. Modwerk’s 0.4.0 beta, the LOOP machine and individual FX packages each carry separate test records. The latest elekloader shop additions for original Digitakt are identified as MK1. Mantra, Track Solo, runtime tools, TELOS emulator-only status, and released versus development cores are recorded separately. Images are labeled as project screenshots, conceptual project artwork or generic device photos. Each project has a visible description. Select Show details to see its builds, modules, tools and research. Some MK1 projects retain shared audit notes from the original comparison. Those notes identify the projects they cover. Hardware evidence comes from public author or user reports and applies only to the build and behavior described. A shared stock OS version alone does not establish that patches can be combined.</p>
-<ul class="source-list">
-<li><a href="https://github.com/70b185/Aggregat/blob/master/catalog/digitakt-2.md">Aggregat · Digitakt II ↗</a></li>
-<li><a href="https://github.com/70b185/Aggregat/blob/master/catalog/digitakt.md">Aggregat · Digitakt MK1 ↗</a></li>
-<li><a href="https://elektronmods.com/mods.php?device=5">ElektronMods ↗</a></li>
-<li><a href="https://elekloader.github.io/shop/">elekloader Mod Shop ↗</a></li>
-<li><a href="https://modwerk.app/">Modwerk ↗</a></li>
-<li><a href="https://reverbose.com/h/elektron/digitakt">Reverbose ↗</a></li>
-<li><a href="https://altstrument.org/devices/elektron-digitakt-ii">AltStrument ↗</a></li>
-<li><a href="https://github.com/Lapin/awesome-music-gear-firmware#digitakt-ii">Awesome Music Gear Firmware ↗</a></li>
-</ul>
-</section>
-</main>
-<footer><div class="wrap bar"><span>Digitakt Mod Index · Independent of Elektron</span><a href="#top" id="back-top">Back to top ↑</a></div></footer>
-</body>
-</html>
+<p id="empty" hidden>No matching projects. Try clearing filters.</p></section>
+<section class="pane" id="planner"><div class="section-head"><div><p class="eyebrow">Compatibility wizard + configurator</p><h2>Plan your firmware</h2></div><button id="share-plan" type="button">Copy shareable plan</button></div><p>Choose your device, installed stock OS, and desired features. The planner finds documented capabilities in individual builds; it does not patch firmware or guarantee installation.</p><div class="planner-layout"><div class="panel"><div class="two-col"><label>Your device<select id="plan-model"><option>Digitakt II</option><option>Digitakt MK1</option></select></label><label>Stock OS<select id="plan-os"></select></label></div><label>Evidence preference<select id="plan-proof"><option value="hardware">Hardware-reported builds only</option><option value="all">Include mixed, experimental & research</option></select></label><h3>Desired features</h3><div id="plan-features" class="feature-list"></div><button type="button" id="clear-plan">Clear features</button></div><div class="panel" id="plan-results" aria-live="polite"></div></div></section>
+<section class="pane" id="compare"><div class="section-head"><div><p class="eyebrow">Side-by-side</p><h2>Compare builds</h2></div><div class="actions"><button type="button" id="share-compare">Copy comparison</button><button type="button" id="clear-compare">Clear</button></div></div><p>Compare up to four exact builds or modules. Stock OS overlap alone does not establish that they can be combined.</p><div class="actions"><label class="grow">Add a build<select id="compare-picker"><option value="">Select a build</option></select></label><button id="add-compare" type="button">Add</button></div><div id="compare-results" class="table-scroll"></div></section>
+<section class="pane" id="updates"><div class="section-head"><div><p class="eyebrow">Release & audit timeline</p><h2>What’s new</h2></div><a href="updates.xml">Subscribe via Atom ↗</a></div><div id="update-feed"></div><p><a href="updates.html">Full update history</a></p></section>
+<section class="pane" id="ecosystem"><div class="section-head"><div><p class="eyebrow">Firmware architecture</p><h2>Explore the ecosystem</h2></div></div><p>Follow documented builder, runtime and module relationships. A shared grouping is not a guarantee of interoperation.</p><div id="ecosystem-map" class="ecosystem-grid"></div></section>
+<section class="pane" id="watchlist"><div class="section-head"><div><p class="eyebrow">Your saved projects</p><h2>Watchlist</h2></div></div><p>Save projects or capabilities to see matching catalog updates on this device. No account or automatic alerts; subscribe to the public Atom feed for updates.</p><div id="watch-caps" class="feature-list"></div><div id="saved-projects"></div><h3>Matching updates</h3><div id="saved-updates"></div></section>
+<section class="pane" id="sources"><h2>About the evidence</h2><p>This independent index is not affiliated with Elektron. The original projects own their documentation and media. Firmware modification can cause data loss or a device failure. Follow the project’s own install, backup and recovery instructions and verify the exact stock OS, core, runtime and package version.</p><p><a href="catalog.html">Complete HTML catalog</a> · <a href="catalog.json">Machine-readable data</a> · <a href="llms.txt">AI-readable guide</a> · <a href="sitemap.xml">Sitemap</a> · <a href="https://github.com/bassimatte/digitakt-mod-index">Public source on GitHub</a></p></section>
+</main><footer><div class="wrap bar"><span>Digitakt Mod Index · Independent of Elektron</span><a href="#top">Back to top ↑</a></div></footer><div id="toast" role="status" hidden></div></body></html>

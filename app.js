@@ -1,311 +1,90 @@
 'use strict';
-
-const catalog = window.catalog;
-const form = document.querySelector('#filters');
-const table = document.querySelector('#entries');
-const empty = document.querySelector('#empty');
-const result = document.querySelector('#result');
-const reset = document.querySelector('#reset');
-const filters = Object.fromEntries(
-  ['q', 'model', 'os', 'kind', 'proof'].map(key => [key, document.getElementById(key)])
-);
-const families = {
-  '#digikit-modules': 'digikit',
-  '#digi2core-and-its-five-mods': 'Digi2Core',
-};
-const parentProjects = {
-  'modwerk': 'Modwerk',
-  'digikit': 'digikit',
-  'xslice': 'digikit',
-  'digi2core-2-6-1': 'Digi2Core',
-  'digimod-0-2-0': 'digimod',
-  'digimod-advanced-stretching': 'digimod',
-  'all-in-one-v0-3-0-beta-r2': 'All-in-One',
-  'all-in-one-development-checkpoint': 'All-in-One',
-  'mezclando-v1-0-0': 'Mezclando',
-  'mezclando-extended': 'Mezclando',
-};
-const projects = new Map();
-const projectByEntry = new Map();
-for (const entry of catalog) {
-  const name = entry.family || parentProjects[entry.id] || entry.name;
-  if (!projects.has(name)) projects.set(name, []);
-  projects.get(name).push(entry);
-  projectByEntry.set(entry.id, name);
+const C=window.catalog,D=window.discovery,$=id=>document.getElementById(id);
+const byId=Object.fromEntries(C.map(e=>[e.id,e])), projects=Object.fromEntries(D.projects.map(p=>[p.id,p]));
+const param=new URLSearchParams(location.search);
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const plain=s=>String(s??'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\*\*|`/g,'');
+const norm=s=>plain(s).normalize('NFKD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+const opt=(v,l=v)=>`<option value="${esc(v)}">${esc(l)}</option>`;
+const projectLink=(id,entry='')=>`projects/${encodeURIComponent(id)}.html${entry?'#'+encodeURIComponent(entry):''}`;
+const proof=e=>`<span class="pill ${e.proof==='Hardware reported'?'hardware':e.proof==='Mixed or build-specific'?'mixed':''}">${esc(e.proof)}</span>`;
+const safeLink=(label,url)=>/^https:\/\//.test(url)?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:esc(label);
+const featureName=id=>D.features.find(f=>f.id===id)?.name??id;
+const catName=id=>D.categories.find(c=>c.id===id)?.name??id;
+const entries=p=>p.entries.map(id=>byId[id]);
+const tags=e=>D.tags[e.id]??[];
+const support=(e,model,os)=>e.model!==model?'Different device':!os?'OS not selected':!e.versions?.length?'Unknown OS':e.versions.includes(os)?'Listed OS':'OS not listed';
+const covered=(e,features,os)=>features.filter(id=>D.features.find(f=>f.id===id)?.entries.includes(e.id)&&!(e.id==='d-j-vu-oneshot-zoom-v0-2-0-beta'&&id==='zoom'&&os==='1.16'));
+const versions=model=>[...new Set(C.filter(e=>!model||e.model===model).flatMap(e=>e.versions??[]))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+let compare=[...new Set((param.get('compare')??'').split(',').filter(id=>byId[id]))].slice(0,4);
+let storageOk=true;
+function readLocal(key){try{return JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x==='string')}catch{storageOk=false;return []}}
+const saved=new Set(readLocal('dmi-watch-projects-v2').filter(id=>projects[id])), caps=new Set(readLocal('dmi-watch-caps-v2').filter(id=>D.categories.some(c=>c.id===id)));
+function saveLocal(){try{localStorage.setItem('dmi-watch-projects-v2',JSON.stringify([...saved]));localStorage.setItem('dmi-watch-caps-v2',JSON.stringify([...caps]))}catch{storageOk=false}}
+let toastTimer;
+function notify(msg){$('toast').hidden=false;$('toast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500)}
+function updateUrl(values){const u=new URL(location.href);for(const [k,v] of Object.entries(values))v?u.searchParams.set(k,v):u.searchParams.delete(k);history.replaceState(null,'',u)}
+async function share(hash,values){const u=new URL(location.pathname,location.origin); for(const [k,v] of Object.entries(values))if(v)u.searchParams.set(k,v);u.hash=hash;try{await navigator.clipboard.writeText(u.href);notify('Shareable link copied.')}catch{window.prompt('Copy this link:',u.href)}}
+function setOptions(el,values,placeholder){const prior=el.value;el.innerHTML=(placeholder===null?'':opt('',placeholder))+values.map(v=>opt(v)).join('');if([...el.options].some(o=>o.value===prior))el.value=prior;}
+for(const k of ['model','kind','proof']){setOptions($(k),[...new Set(C.map(e=>e[k]))].sort(),$(k).options[0].textContent);$(k).value=param.get(k)||''}
+$('cap').insertAdjacentHTML('beforeend',D.categories.map(c=>opt(c.id,c.name)).join(''));
+for(const k of ['q','cap','sort'])$(k).value=param.get(k)||'';
+function updateOS(){setOptions($('os'),versions($('model').value),'Any OS')}
+updateOS();$('os').value=param.get('os')||'';
+const filters=['q','model','os','cap','kind','proof','sort'];
+const search=Object.fromEntries(C.map(e=>[e.id,norm([e.id,e.name,e.author,e.alias,projects[D.byEntry[e.id]].name,e.feature,e.evidence,e.os].join(' '))]));
+const currentFilters=()=>Object.fromEntries(filters.map(k=>[k,$(k).value]));
+function renderCategories(){ $('categories').innerHTML=D.categories.map(c=>{const n=D.projects.filter(p=>entries(p).some(e=>tags(e).includes(c.id))).length;return `<button class="category" data-cap="${c.id}"><span class="category-icon" aria-hidden="true">${esc(c.icon)}</span><strong>${esc(c.name)}</strong><span>${esc(c.description)}</span><small>${n} projects →</small></button>`}).join('')}
+function watchButton(id){return `<button type="button" class="watch-button ${saved.has(id)?'active':''}" data-watch="${esc(id)}" aria-pressed="${saved.has(id)}">${saved.has(id)?'★ Saved':'☆ Watch'}</button>`}
+function compareButton(id){return `<button type="button" class="compare-button ${compare.includes(id)?'active':''}" data-compare="${esc(id)}" aria-pressed="${compare.includes(id)}">${compare.includes(id)?'✓ Selected':'+ Compare'}</button>`}
+function card(e){const p=D.byEntry[e.id];return `<article class="build-card" id="${esc(e.id)}"><div class="build-title"><div><h4><a href="${projectLink(p,e.id)}">${esc(e.name)}</a></h4><p class="muted small">${esc(e.model)} · ${esc(e.kind)} · ${esc(e.author??'')}</p></div>${proof(e)}</div><p class="os-line"><strong>OS:</strong> ${esc(plain(e.os))}</p><p>${esc(plain(e.feature))}</p><details class="evidence"><summary>Verification & limitations</summary><p>${esc(plain(e.evidence))}</p></details><div class="actions">${compareButton(e.id)}<a class="button" href="${projectLink(p,e.id)}">Details & media</a>${safeLink(e.source.label,e.source.url)}</div></article>`}
+const opened=new Set();
+function renderCatalog(sync=true){const f=currentFilters();if(sync)updateUrl(f);const terms=norm(f.q).trim().split(/\s+/).filter(Boolean);
+const matches=C.filter(e=>(!f.model||e.model===f.model)&&(!f.os||e.versions?.includes(f.os))&&(!f.kind||e.kind===f.kind)&&(!f.proof||e.proof===f.proof)&&(!f.cap||tags(e).includes(f.cap))&&terms.every(t=>search[e.id].includes(t)));
+const matched=new Set(matches.map(e=>e.id));let list=D.projects.map(p=>({p,rows:entries(p).filter(e=>matched.has(e.id))})).filter(x=>x.rows.length);
+if(f.sort==='hardware')list.sort((a,b)=>Number(b.rows.some(e=>e.proof==='Hardware reported'))-Number(a.rows.some(e=>e.proof==='Hardware reported')));
+if(f.sort==='recent'){const date=x=>D.updates.find(u=>x.p.entries.includes(u.entry))?.date??'';list.sort((a,b)=>date(b).localeCompare(date(a)))}
+$('result').textContent=`${list.length} projects · ${matches.length} matching records`;$('empty').hidden=!!list.length;
+const target=decodeURIComponent(location.hash.slice(1));$('entries').innerHTML=list.map(({p,rows})=>{const models=[...new Set(rows.map(e=>e.model))];const c=[...new Set(rows.flatMap(tags))].slice(0,4);let first=rows[0];return `<article class="project-card"><div class="project-heading"><div><h3><a href="${projectLink(p.id)}">${esc(p.name)}</a></h3><p class="small muted">${esc(models.join(' / '))} · ${rows.length}${rows.length!==p.entries.length?'/'+p.entries.length:''} record(s)</p></div>${watchButton(p.id)}</div><p class="project-preview">${esc(plain(first.feature).slice(0,240))}${plain(first.feature).length>240?'…':''}</p><div class="chips">${c.map(id=>`<span class="pill">${esc(catName(id))}</span>`).join('')}</div><details class="project-expand" data-project="${esc(p.id)}" ${opened.has(p.id)||rows.some(e=>e.id===target)?'open':''}><summary>Inspect ${rows.length} matching build${rows.length===1?'':'s'} · ${rows.filter(e=>e.proof==='Hardware reported').length} hardware reported</summary>${rows.map(card).join('')}</details></article>`}).join('');
+document.querySelectorAll('.project-expand').forEach(el=>el.addEventListener('toggle',()=>el.open?opened.add(el.dataset.project):opened.delete(el.dataset.project)));
 }
-const projectOrder = [...projects.keys()].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true }));
-const expandedProjects = new Map();
-const normalize = value => value.normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-const searchIndex = new Map(catalog.map(entry => [
-  entry.id,
-  normalize([entry.name, entry.author, entry.alias, projectByEntry.get(entry.id), entry.feature, entry.evidence, entry.os].join(' ')),
-]));
-
-function element(tag, value, className) {
-  const node = document.createElement(tag);
-  if (value) node.textContent = value;
-  if (className) node.className = className;
-  return node;
-}
-
-function anchor(label, url, className) {
-  const node = element('a', label, className);
-  node.href = url;
-  return node;
-}
-
-function appendRich(node, text) {
-  const tokens = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`/g;
-  let cursor = 0;
-  for (const match of text.matchAll(tokens)) {
-    const [, label, url, bold, code] = match;
-    node.append(text.slice(cursor, match.index));
-    if (url?.startsWith('https://')) {
-      node.append(anchor(label, url));
-    } else if (url && Object.hasOwn(families, url)) {
-      node.append(anchor(label, '?q=' + encodeURIComponent(families[url]) + '#catalog'));
-    } else if (label) {
-      node.append(label);
-    } else {
-      node.append(element(bold ? 'strong' : 'code', bold || code));
-    }
-    cursor = match.index + match[0].length;
-  }
-  node.append(text.slice(cursor));
-}
-
-function makeRow(entry, grouped) {
-  const row = element('tr');
-  row.id = entry.id;
-  if (grouped) row.classList.add('project-entry');
-  row.setAttribute('role', 'row');
-  const [project, compatibility, features, evidence, source] = Array.from({length: 5}, () => {
-    const cell = row.insertCell();
-    cell.setAttribute('role', 'cell');
-    return cell;
-  });
-
-  project.append(element('span', entry.kind, 'meta'));
-  project.append(anchor(entry.name, '#' + entry.id, 'mod-name'));
-  if (entry.author) project.append(element('span', entry.author, 'meta'));
-
-  compatibility.append(element('strong', entry.model));
-  const os = element('span', '', 'meta');
-  appendRich(os, entry.os);
-  compatibility.append(os);
-
-  appendRich(features, entry.feature);
-  evidence.append(element('span', entry.proof, entry.proof === 'Hardware reported' ? 'badge hardware' : 'badge'));
-  const notes = element('details');
-  const evidenceBody = element('p');
-  appendRich(evidenceBody, entry.evidence);
-  notes.append(element('summary', 'Test notes'), evidenceBody);
-  evidence.append(notes);
-
-  source.append(anchor('Open ↗', entry.source.url, 'source-link'));
-  source.firstChild.setAttribute('aria-label', 'Open source for ' + entry.source.label);
-  if (entry.links.length) {
-    const more = element('details');
-    more.append(element('summary', 'More links'));
-    for (const item of entry.links) {
-      const p = element('p');
-      p.append(anchor(item.label + ' ↗', item.url));
-      more.append(p);
-    }
-    source.append(more);
-  }
-  if (entry.images?.length) {
-    const gallery = element('details', '', 'project-images');
-    gallery.append(element('summary', 'Images (' + entry.images.length + ')'));
-    for (const item of entry.images) {
-      const figure = element('figure');
-      const link = anchor('', item.url);
-      const image = element('img');
-      image.src = item.url;
-      image.alt = item.caption;
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      link.append(image);
-      figure.append(link, element('figcaption', item.caption));
-      gallery.append(figure);
-    }
-    features.append(gallery);
-  }
-  return row;
-}
-
-const descriptions = {
-  "diginular": "Granular sample playback with up to eight grains, spray and pitch spread.",
-  "digigrain": "An experimental granular sample playback machine.",
-  "reslicer": "Beat-synced sample reslicing with shuffle.",
-  "DigiPools": "Maps project samples across the chromatic keys.",
-  "Digisophie": "Metallic percussion synthesis for the original Digitakt.",
-  "STRING": "Karplus–Strong string synthesis with several excitation types.",
-  "DT-FM": "A four-operator FM synthesis machine.",
-  "OB-1": "An OB-1 oscillator machine for Digitakt MK1.",
-  "ModelDigi": "A Model D oscillator machine for Digitakt MK1.",
-  "x0x": "Bass drum synthesis based on 808 and 909 models.",
-  "SAY IT": "S.A.M. speech synthesis on Digitakt MK1.",
-  "NEIGHBOR": "Routes a track through another track’s processing chain.",
-  "Flex+": "Routes external or track audio with pitch shifting and a scope.",
-  "DigiFilter": "Per-track filter processing with six modes.",
-  "Filter+": "Per-track filter processing with thirteen modes.",
-  "Filter+FX": "Per-track filter and effect processing with seven modes.",
-  "Tone+FX": "Master effects and performance controls.",
-  "PUMP": "An SP-303 Vinyl Sim-style master compressor.",
-  "DIGISEQ": "Alternative per-track sequencers, including SNAKE.",
-  "DIGISNAKE": "An alternative per-track sequencer for Digitakt MK1.",
-  "DIRECT JUMP": "Changes patterns on the next step or next bar.",
-  "TRIG pages": "A framework for adding generators to the TRIG page.",
-  "Sidecar for Digitakt": "Firmware integration for controlling an external expander.",
-  "Digitakt integrated sidecar": "An experiment returning a Raspberry Pi TRX-B2 voice through a track.",
-  "digihealth": "DSP acceleration and performance diagnostics.",
-  "digirta": "An octave-band audio analyser.",
-  "Digitakt LED Colours": "A saved LED theme editor with idle animations.",
-  "CC Assignment Names": "Adds labels to MIDI CC assignments.",
-  "takt1ccname": "An implementation of MIDI CC assignment labels.",
-  "CC Recall": "Resends pattern MIDI CC values on reload or pattern change.",
-  "Digi Perform": "Per-pattern performance macros.",
-  "Euclidean Sequencing": "Generates Euclidean rhythms for audio and MIDI tracks.",
-  "MIDI Retrig": "Adds MIDI note repeats.",
-  "Per-step Note Accumulator": "Accumulates pitch changes each time a step plays.",
-  "FX Track": "Controls effects from a MIDI track.",
-  "Input Pre-Fader Sends": "Makes input effects sends independent of input level.",
-  "digichain": "Shared interface support for Digi Mono and Digi Poly."
-,
-  'elekloader': 'A firmware builder and shared cores; released assets and development branches are listed separately.',
-  'digikit': 'A patcher and runtime that loads new sound machines, effects and utilities from the card.',
-  'digimod': 'A local firmware builder with selectable synthesis, polyphony, modulation and waveform tools.',
-  'Digi2Core': 'A Digitakt II core supporting custom sound machines, DSP voices and alternative sequencers.',
-  'Modwerk': 'A browser firmware builder and community catalog of individual modules.',
-  'All-in-One': 'A Digitakt II package combining Plaits synthesis, Musical WAVE, Déjà Vu and waveform zoom.',
-  'Mezclando': 'Live pattern transitions that import sounds and sequences track by track during playback.',
-};
-function plainText(text) {
-  return text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*|\`/g, '');
-}
-function projectDescription(name) {
-  const entry = projects.get(name)[0];
-  const feature = plainText(entry.feature);
-  return descriptions[name] || feature.split(/(?<=\.)\s/)[0];
-}
-function makeGroup(name, entries, filtered, targetId) {
-  const section = element('details', '', 'project-group');
-  section.open = entries.some(entry => entry.id === targetId) || (expandedProjects.get(name) ?? filtered);
-  const summary = element('summary', '', 'project-summary');
-  const heading = element('span', '', 'project-name');
-  heading.append(element('strong', name));
-  const subtitle = element('span', projectDescription(name), 'project-description');
-  const models = [...new Set(entries.map(entry => entry.model))].join(' · ');
-  const count = entries.length;
-  const toggle = element('span', section.open ? 'Hide details' : 'Show details', 'project-action');
-  summary.append(heading, subtitle, element('span', models, 'project-device'), toggle);
-  const contents = element('div', '', 'project-contents');
-  contents.append(element('p', count + (count === 1 ? ' item' : ' items') +
-    ' · Builds, modules and tools are listed below with their requirements and test notes.', 'meta'));
-  const innerTable = element('table');
-  innerTable.setAttribute('role', 'table');
-  innerTable.setAttribute('aria-label', name + ' items');
-  const head = element('thead');
-  const header = element('tr');
-  for (const title of ['Build, module or tool', 'Device and stock OS', 'Features', 'Test evidence', 'Source']) {
-    const cell = element('th', title);
-    cell.scope = 'col';
-    header.append(cell);
-  }
-  head.append(header);
-  const body = element('tbody');
-  body.append(...entries.map(entry => makeRow(entry, false)));
-  innerTable.append(head, body);
-  contents.append(innerTable);
-  section.append(summary, contents);
-  section.addEventListener('toggle', () => {
-    expandedProjects.set(name, section.open);
-    toggle.textContent = section.open ? 'Hide details' : 'Show details';
-  });
-  return section;
-}
-
-function values() {
-  return Object.fromEntries(Object.entries(filters).map(([key, field]) => [key, field.value.trim()]));
-}
-
-function updateVersions(model, selected) {
-  const versions = new Set(catalog.filter(entry => !model || entry.model === model).flatMap(entry => entry.versions));
-  filters.os.length = 1;
-  for (const version of [...versions].sort()) filters.os.add(new Option(version));
-  filters.os.value = versions.has(selected) ? selected : '';
-}
-
-function render(updateUrl) {
-  const current = values();
-  const terms = normalize(current.q).split(/\s+/).filter(Boolean);
-  const matches = catalog.filter(entry =>
-    (!current.model || current.model === entry.model) &&
-    (!current.os || entry.versions.includes(current.os)) &&
-    (!current.kind || current.kind === entry.kind) &&
-    (!current.proof || current.proof === entry.proof) &&
-    terms.every(term => searchIndex.get(entry.id).includes(term))
-  );
-  const matchedProjects = new Map();
-  for (const entry of matches) {
-    const name = projectByEntry.get(entry.id);
-    if (!matchedProjects.has(name)) matchedProjects.set(name, []);
-    matchedProjects.get(name).push(entry);
-  }
-  const filtered = Object.values(current).some(Boolean);
-  const targetId = location.hash.slice(1);
-  table.replaceChildren();
-  for (const name of projectOrder) {
-    if (matchedProjects.has(name)) table.append(makeGroup(name, matchedProjects.get(name), filtered, targetId));
-  }
-  empty.hidden = matches.length !== 0;
-  table.hidden = matches.length === 0;
-  const groupCount = matchedProjects.size;
-  result.textContent = groupCount + (groupCount === 1 ? ' project' : ' projects') +
-    ' · ' + matches.length + ' of ' + catalog.length + ' items';
-  reset.disabled = !filtered;
-
-  if (updateUrl) {
-    const url = new URL(location.href);
-    for (const [key, value] of Object.entries(current)) {
-      if (value) url.searchParams.set(key, value);
-      else url.searchParams.delete(key);
-    }
-    if (searchIndex.has(targetId) && !document.getElementById(targetId)) url.hash = 'catalog';
-    history.replaceState(null, '', url);
-  }
-}
-
-const params = new URLSearchParams(location.search);
-for (const key of ['model', 'kind', 'proof']) {
-  for (const value of [...new Set(catalog.map(entry => entry[key]))].sort()) {
-    filters[key].add(new Option(value));
-  }
-  filters[key].value = params.get(key) || '';
-  if (filters[key].selectedIndex === -1) filters[key].selectedIndex = 0;
-}
-filters.q.value = params.get('q') || '';
-updateVersions(filters.model.value, params.get('os'));
-form.addEventListener('submit', event => event.preventDefault());
-form.addEventListener('input', event => {
-  if (event.target === filters.model) updateVersions(filters.model.value, filters.os.value);
-  expandedProjects.clear();
-  render(true);
-});
-form.addEventListener('reset', () => requestAnimationFrame(() => {
-  updateVersions('', '');
-  expandedProjects.clear();
-  render(true);
-}));
-render(false);
-const target = document.getElementById(location.hash.slice(1));
-if (target?.matches('tbody tr')) requestAnimationFrame(() => target.scrollIntoView());
-window.addEventListener('hashchange', () => {
-  const row = document.getElementById(location.hash.slice(1));
-  const group = row?.closest('.project-group');
-  if (group) {
-    group.open = true;
-    row.scrollIntoView();
-  }
-});
+$('filters').addEventListener('submit',e=>e.preventDefault());
+$('filters').addEventListener('input',e=>{if(e.target.id==='model')updateOS();renderCatalog()});
+$('filters').addEventListener('reset',e=>{e.preventDefault();filters.forEach(k=>$(k).value='');updateOS();opened.clear();renderCatalog()});
+function renderCompare(){ $('compare-count').textContent=compare.length?String(compare.length):''; const rows=compare.map(id=>byId[id]);$('compare-results').innerHTML=rows.length?`<table class="comparison"><thead><tr><th scope="col">Attribute</th>${rows.map(e=>`<th scope="col"><a href="${projectLink(D.byEntry[e.id],e.id)}">${esc(e.name)}</a><div><button data-compare="${esc(e.id)}">Remove</button></div></th>`).join('')}</tr></thead><tbody>${[['Device',e=>esc(e.model)],['Stock OS & prerequisites',e=>esc(plain(e.os))],['Type',e=>esc(e.kind)],['Features',e=>esc(plain(e.feature))],['Evidence classification',proof],['Test scope & known limits',e=>esc(plain(e.evidence))],['Installation / source',e=>safeLink(e.source.label,e.source.url)],['Project & release references',e=>`<a href="${projectLink(D.byEntry[e.id],e.id)}">Project details →</a>`]].map(([label,fn])=>`<tr><th scope="row">${label}</th>${rows.map(e=>`<td>${fn(e)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<div class="empty-note">Select builds in the catalog or use the selector above to begin.</div>';updateUrl({compare:compare.join(',')});}
+$('compare-picker').insertAdjacentHTML('beforeend',D.projects.map(p=>`<optgroup label="${esc(p.name)}">${entries(p).map(e=>opt(e.id,e.name+' · '+e.model)).join('')}</optgroup>`).join(''));
+function toggleCompare(id){if(!byId[id])return;if(compare.includes(id))compare=compare.filter(x=>x!==id);else if(compare.length<4)compare.push(id);else {notify('Compare up to four builds. Remove one first.');return}renderCompare();syncButtons()}
+$('add-compare').onclick=()=>{const id=$('compare-picker').value;if(id&&!compare.includes(id))toggleCompare(id)};
+$('clear-compare').onclick=()=>{compare=[];renderCompare();syncButtons()};
+$('share-compare').onclick=()=>share('compare',{compare:compare.join(',')});
+$('plan-model').value=['Digitakt II','Digitakt MK1'].includes(param.get('pm'))?param.get('pm'):'Digitakt II';
+function planOS(){setOptions($('plan-os'),versions($('plan-model').value),'Select OS')}
+planOS();$('plan-os').value=param.get('po')||'';
+$('plan-proof').value=param.get('pe')==='all'?'all':'hardware';
+const wanted=new Set((param.get('pf')??'').split(',').filter(id=>D.features.some(f=>f.id===id)));
+$('plan-features').innerHTML=D.features.map(f=>`<label class="check"><input type="checkbox" value="${f.id}" ${wanted.has(f.id)?'checked':''}> ${esc(f.name)}</label>`).join('');
+const planValues=()=>({pm:$('plan-model').value,po:$('plan-os').value,pe:$('plan-proof').value,pf:[...wanted].join(',')});
+function renderPlan(sync=true){const v=planValues();if(sync)updateUrl(v);const model=v.pm,os=v.po,fs=[...wanted];
+if(!os||!fs.length){$('plan-results').innerHTML='<h3>Your firmware matches</h3><p class="empty-note">Select your stock OS and at least one desired feature to see build-specific matches.</p>';return;}
+const candidates=C.map(e=>({e,found:covered(e,fs,os),status:support(e,model,os)})).filter(x=>x.found.length);
+const exact=candidates.filter(x=>x.status==='Listed OS'&&x.found.length===fs.length&&['Firmware','Module'].includes(x.e.kind));
+const eligible=x=>v.pe==='all'||x.e.proof==='Hardware reported';
+const row=x=>`<article class="plan-match"><div class="build-title"><h4><a href="${projectLink(D.byEntry[x.e.id],x.e.id)}">${esc(x.e.name)}</a></h4>${proof(x.e)}</div><p>${esc(x.status)} · ${x.found.length}/${fs.length} requested features · ${esc(x.e.kind)}</p><p class="muted small">${esc(plain(x.e.os))}</p><div class="chips">${x.found.map(id=>`<span class="pill">${esc(featureName(id))}</span>`).join('')}</div><p class="small">${esc(plain(x.e.evidence))}</p>${compareButton(x.e.id)}</article>`;
+const full=exact.filter(eligible);const partial=candidates.filter(x=>x.status==='Listed OS'&&!full.includes(x)&&eligible(x)&&['Firmware','Module'].includes(x.e.kind)).sort((a,b)=>b.found.length-a.found.length);const uncertain=candidates.filter(x=>x.e.model===model&&(x.status==='Unknown OS'||!['Firmware','Module'].includes(x.e.kind)||!eligible(x))&&x.status!=='OS not listed');
+const other=candidates.filter(x=>x.status==='Different device'||x.status==='OS not listed');
+$('plan-results').innerHTML=`<h3>${full.length?full.length+' single-record match'+(full.length===1?'':'es'):'No single-record match'}</h3><p class="muted">Documented features for ${esc(model)} OS ${esc(os)}. Even a full feature match is not a guarantee of build-wide physical testing or simultaneous operation. Verify source requirements.</p>${full.map(row).join('')}${partial.length?'<h3>Partial matches · inspect alternatives</h3>'+partial.map(row).join(''):''}<div class="notice"><strong>Combination status: unverified.</strong> The planner never infers co-installability from OS overlap or matching tags. Use only combinations explicitly supported by the developer's documentation.</div>${uncertain.length?'<details><summary>Unverified / excluded evidence ('+uncertain.length+')</summary>'+uncertain.map(row).join('')+'</details>':''}${other.length?'<details><summary>Other device or OS not listed ('+other.length+')</summary>'+other.map(row).join('')+'</details>':''}`;}
+$('plan-model').onchange=()=>{planOS();renderPlan()};$('plan-os').onchange=$('plan-proof').onchange=()=>renderPlan();
+$('plan-features').onchange=e=>{if(e.target.type==='checkbox'){e.target.checked?wanted.add(e.target.value):wanted.delete(e.target.value);renderPlan()}};
+$('clear-plan').onclick=()=>{wanted.clear();$('plan-features').querySelectorAll('input').forEach(i=>i.checked=false);renderPlan()};
+$('share-plan').onclick=()=>share('planner',planValues());
+function updateCard(u){return `<article class="update"><div class="update-date">${esc(u.date)}<span class="pill">${esc(u.type)}</span></div><div><h3><a href="${projectLink(D.byEntry[u.entry],u.entry)}">${esc(u.title)}</a></h3><p>${esc(u.description)}</p><p>${safeLink(byId[u.entry].source.label,byId[u.entry].source.url)}</p></div></article>`}
+$('update-feed').innerHTML=D.updates.slice(0,8).map(updateCard).join('');
+function renderMap(){const seen=new Set();$('ecosystem-map').innerHTML=D.ecosystems.map(g=>{const ps=D.projects.filter(p=>g.members.includes(p.name));ps.forEach(p=>seen.add(p.id));return `<article class="map-card"><div class="map-root"><span class="pill">${esc(g.role)}</span><h3>${esc(g.name)}</h3><p>${esc(g.note)}</p></div><div class="map-branches">${ps.map(p=>`<div class="map-node"><a href="${projectLink(p.id)}">${esc(p.name)}</a><span>${p.entries.length} records</span><details><summary>Show builds and modules</summary><ul>${entries(p).map(e=>`<li><a href="${projectLink(p.id,e.id)}">${esc(e.name)}</a></li>`).join('')}</ul></details></div>`).join('')}</div></article>`}).join('')+`<article class="map-card"><div class="map-root"><span class="pill">Standalone / other</span><h3>Other projects</h3><p>No architecture relationship inferred.</p></div><div class="map-branches"><details><summary>${D.projects.length-seen.size} additional project groups</summary><ul>${D.projects.filter(p=>!seen.has(p.id)).map(p=>`<li><a href="${projectLink(p.id)}">${esc(p.name)}</a></li>`).join('')}</ul></details></div></article>`}
+function syncButtons(){document.querySelectorAll('[data-compare]').forEach(b=>{if(!b.classList.contains('compare-button'))return;const on=compare.includes(b.dataset.compare);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'✓ Selected':'+ Compare'});document.querySelectorAll('[data-watch]').forEach(b=>{const on=saved.has(b.dataset.watch);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'★ Saved':'☆ Watch'})}
+function renderWatch(){ $('watch-count').textContent=saved.size||caps.size?String(saved.size+caps.size):'';$('watch-caps').innerHTML=D.categories.map(c=>`<label class="check"><input type="checkbox" value="${c.id}" ${caps.has(c.id)?'checked':''}> ${esc(c.name)}</label>`).join('');$('saved-projects').innerHTML=(storageOk?'':'<p class="notice">Browser storage unavailable. Saves will last only for this session.</p>')+(saved.size?`<div class="saved-list">${[...saved].map(id=>`<div><a href="${projectLink(id)}">${esc(projects[id].name)}</a>${watchButton(id)}</div>`).join('')}</div>`:'<p class="empty-note">No saved projects. Tap Watch on a project card.</p>');const us=D.updates.filter(u=>saved.has(D.byEntry[u.entry])||tags(byId[u.entry]).some(t=>caps.has(t)));$('saved-updates').innerHTML=us.length?us.map(updateCard).join(''):'<p class="empty-note">No matching updates in the dated feed yet.</p>';syncButtons()}
+$('watch-caps').onchange=e=>{if(e.target.type==='checkbox'){e.target.checked?caps.add(e.target.value):caps.delete(e.target.value);saveLocal();renderWatch()}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.compare)toggleCompare(b.dataset.compare);if(b.dataset.watch){const id=b.dataset.watch;saved.has(id)?saved.delete(id):saved.add(id);saveLocal();renderWatch();notify(saved.has(id)?'Project saved':'Project removed')}if(b.dataset.cap){$('cap').value=b.dataset.cap;renderCatalog();location.hash='catalog'}});
+if(projects[param.get('watch')]){saved.add(param.get('watch'));saveLocal();updateUrl({watch:''})}
+renderCategories();renderCatalog(false);renderCompare();renderPlan(false);renderMap();renderWatch();
+function revealHash(){let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}let e=byId[id];if(!e&&id==='digikit-modules')e=byId.digikit;if(!e&&id==='digi2core-and-its-five-mods')e=byId['digi2core-2-6-1'];if(e){if(!$(e.id)){filters.forEach(k=>$(k).value='');updateOS();renderCatalog()}const el=$(e.id);el?.closest('details')?.setAttribute('open','');requestAnimationFrame(()=>el?.scrollIntoView({block:'start'}))}}
+window.addEventListener('hashchange',revealHash);revealHash();

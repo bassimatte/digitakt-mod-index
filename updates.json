@@ -1,0 +1,7 @@
+[
+  {"date":"2026-12-28","entry":"digikit","type":"Catalog audit","title":"Per-kit FX persistence and menu integration","description":"Current runtime source restores custom FX values and sends on kit/pattern reload; exact 0.21.6 hardware acceptance was not located."},
+  {"date":"2026-12-28","entry":"digikit-shortcut-manager","type":"Catalog audit","title":"Shortcut Manager added to the catalog","description":"Custom key combinations, conflict checks and global/project saves. Host and assembly tests, no module-specific physical acceptance located."},
+  {"date":"2026-12-28","entry":"digikit-module-compiler","type":"Tool prerelease","title":"Published module compiler prerelease","description":"WebAssembly GCC/binutils build-tool package, not a firmware release."},
+  {"date":"2026-12-25","entry":"advanced-sequencer-0-2-6","type":"Release","title":"Advanced Sequencer 0.2.6","description":"Moves shared dependency to standalone Base Expander. 0.2.5 had hardware reports, but the new packages were verified in emulator/linker only."},
+  {"date":"2026-12-25","entry":"mk1-mute-plus","type":"Release","title":"MUTE+ 0.7","description":"Quantized mute and unmute, filter fades and choke priority. Versions 0.5–0.7 are emulator-tested; earlier 0.4 hardware evidence is not transferable."}
+]
