@@ -41,12 +41,12 @@ async function exercise(browserType,options,label,desktop=false){
     assert.equal(await p.locator('#cap').inputValue(),'ambient');
     await click(p,'#filters button[type="reset"]');
     await p.locator('#q').fill('macro-mode');assert.equal(await p.locator('.project-card').count(),1);
-    await click(p,'.project-expand summary');await click(p,'.project-card .compare-button');
-    assert.equal(await p.locator('#compare-count').innerText(),'1');
+    await click(p,'.project-expand > summary');await click(p,'.project-card .compare-button');
+    assert.equal(await p.locator('#compare-count').textContent(),'1');
     await click(p,'.project-card .watch-button');
     assert((await p.locator('#saved-projects').innerText()).includes('macro-mode'));
     await select(p,'#compare-picker','advanced-sequencer-0-2-6');await click(p,'#add-compare');
-    assert.equal(await p.locator('#compare-count').innerText(),'2');
+    assert.equal(await p.locator('#compare-count').textContent(),'2');
     if(desktop)assert(await p.locator('#compare-results').isVisible());
     else {assert(await p.locator('#compare-mobile').isVisible());assert(!(await p.locator('#compare-results').isVisible()));}
     await noOverflow(p,label+' comparison with two builds');
@@ -59,7 +59,7 @@ async function exercise(browserType,options,label,desktop=false){
     await click(p,'#share-plan');assert(await p.locator('#share-dialog').isVisible());const share=await p.locator('#share-url').inputValue();
     assert(share.includes('pf=macros%2Cgranular'));await click(p,'#share-dialog button[value="close"]');
     await click(p,'#share-compare');assert((await p.locator('#share-url').inputValue()).includes('compare=macro-mode%2Cadvanced-sequencer-0-2-6'));await click(p,'#share-dialog button[value="close"]');
-    await p.reload();assert((await p.locator('#saved-projects').innerText()).includes('macro-mode'));assert(await p.locator('#plan-features input[value="macros"]').isChecked());assert.equal(await p.locator('#compare-count').innerText(),'2');
+    await p.reload();assert((await p.locator('#saved-projects').innerText()).includes('macro-mode'));assert(await p.locator('#plan-features input[value="macros"]').isChecked());assert.equal(await p.locator('#compare-count').textContent(),'2');
     await check(p,'#watch-caps input[value="ambient"]');assert(await p.locator('#watch-caps input[value="ambient"]').isChecked());
     assert((await p.locator('#update-feed article').count())>0);await p.locator('#ecosystem-map .map-node details summary').first().click();
     assert(await p.locator('#ecosystem-map .map-node details').first().getAttribute('open')!==null);
@@ -76,10 +76,14 @@ async function exercise(browserType,options,label,desktop=false){
   }finally{await browser.close()}
 }
 try{
- await exercise(chromium,{viewport:{width:320,height:740},isMobile:true,hasTouch:true,deviceScaleFactor:2},'320px touch Chromium');
- await exercise(chromium,{...devices['Pixel 7']},'Pixel 7 Chromium');
- await exercise(webkit,{...devices['iPhone 13']},'iPhone 13 WebKit');
- await exercise(chromium,{viewport:{width:1440,height:960}},'Desktop Chromium',true);
+ const tests=await Promise.allSettled([
+ exercise(chromium,{viewport:{width:320,height:740},isMobile:true,hasTouch:true,deviceScaleFactor:2},'320px touch Chromium'),
+ exercise(chromium,{...devices['Pixel 7']},'Pixel 7 Chromium'),
+ exercise(webkit,{...devices['iPhone 13']},'iPhone 13 WebKit'),
+ exercise(chromium,{viewport:{width:1440,height:960}},'Desktop Chromium',true)
+ ]);
+ for (const [i,test] of tests.entries())if(test.status==='rejected')console.error('FAILED browser '+i,test.reason);
+ assert(tests.every(t=>t.status==='fulfilled'),'One or more browser tests failed');
  // All sitemap entries must be served from the same public path.
  const sitemap=await fs.readFile(path.join(root,'sitemap.xml'),'utf8');
  for(const m of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)){const rel=m[1].split(base)[1],r=await fetch(home+rel);assert.equal(r.status,200,m[1]);const html=await r.text();assert(html.includes('rel="canonical" href="'+m[1]+'"'))}
