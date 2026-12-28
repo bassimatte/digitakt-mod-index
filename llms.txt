@@ -1,0 +1,12 @@
+# Digitakt Mod Index
+
+> Independent, searchable directory of Elektron Digitakt and Digitakt II firmware mods, custom machines, effects, sequencers, stock OS requirements, hardware test evidence and original project links.
+
+Independent of Elektron. Updated 2026-12-28. Contains 138 catalog records. Hardware evidence is scoped to the exact reported build, and the same stock OS does not establish cross-mod compatibility.
+
+## Catalog
+
+- [Interactive website](https://bassimatte.github.io/digitakt-mod-index/): search and filter the directory.
+- [Complete HTML catalog](https://bassimatte.github.io/digitakt-mod-index/catalog.html): all entries, features, requirements, evidence and original links without JavaScript.
+- [JSON data](https://bassimatte.github.io/digitakt-mod-index/catalog.json): machine-readable catalog; cite the original project and hardware report where available.
+- [Sitemap](https://bassimatte.github.io/digitakt-mod-index/sitemap.xml): crawlable page URLs.
