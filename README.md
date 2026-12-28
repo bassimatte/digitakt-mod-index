@@ -22,3 +22,11 @@ node scripts/validate.mjs
 ```
 
 Commit source and all generated files together. See AGENTS.md. Deploy on GitHub Pages at main/root. Original authors retain rights to their firmware and media. Use author instructions for installation and recovery.
+
+## Mobile and search QA
+
+- Responsive navigation, touch controls, on-phone comparison cards and accessible share dialogs.
+- Static [all-project directory](https://bassimatte.github.io/digitakt-mod-index/projects/) and [sitemap](https://bassimatte.github.io/digitakt-mod-index/sitemap.xml).
+- Run `node scripts/validate.mjs` to validate all indexable HTML pages, canonical URLs, metadata and local references.
+- For browser tests, install Playwright (`npm install --no-save --no-package-lock playwright@1.58.2`, `npx playwright install chromium webkit`) then run `node scripts/mobile-smoke.mjs`.
+- Submit the sitemap in Google Search Console under the URL-prefix property for the public site. Indexing decisions are Google's; sitemap submission is discovery, not proof that all pages are indexed.

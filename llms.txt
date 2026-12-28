@@ -7,6 +7,7 @@ Independent of Elektron. Catalog audit 2026-12-28: 84 projects, 138 records. Har
 ## Resources
 
 - [Interactive website](https://bassimatte.github.io/digitakt-mod-index/)
+- [All project pages](https://bassimatte.github.io/digitakt-mod-index/projects/)
 - [Complete HTML catalog](https://bassimatte.github.io/digitakt-mod-index/catalog.html)
 - [Machine-readable catalog](https://bassimatte.github.io/digitakt-mod-index/catalog.json)
 - [Project groups, feature tags, update data](https://bassimatte.github.io/digitakt-mod-index/discovery.json)

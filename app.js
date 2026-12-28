@@ -24,13 +24,18 @@ function saveLocal(){try{localStorage.setItem('dmi-watch-projects-v2',JSON.strin
 let toastTimer;
 function notify(msg){$('toast').hidden=false;$('toast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500)}
 function updateUrl(values){const u=new URL(location.href);for(const [k,v] of Object.entries(values))v?u.searchParams.set(k,v):u.searchParams.delete(k);history.replaceState(null,'',u)}
-async function share(hash,values){const u=new URL(location.pathname,location.origin); for(const [k,v] of Object.entries(values))if(v)u.searchParams.set(k,v);u.hash=hash;try{await navigator.clipboard.writeText(u.href);notify('Shareable link copied.')}catch{window.prompt('Copy this link:',u.href)}}
+const shareDialog=$('share-dialog'),shareUrl=$('share-url');
+async function copyShare(){try{await navigator.clipboard.writeText(shareUrl.value);notify('Shareable link copied.');shareDialog.close()}catch{shareUrl.focus();shareUrl.select();shareUrl.setSelectionRange?.(0,shareUrl.value.length);notify('Link selected. Copy it using your browser.')}} 
+$('copy-share-url').addEventListener('click',copyShare);
+$('native-share').hidden=typeof navigator.share!=='function';
+$('native-share').addEventListener('click',async()=>{try{await navigator.share({title:'Digitakt Mod Index',url:shareUrl.value});shareDialog.close()}catch(e){if(e.name!=='AbortError')notify('Sharing unavailable. Copy the link instead.')}});
+function share(hash,values){const u=new URL(location.pathname,location.origin);for(const [k,v] of Object.entries(values))if(v)u.searchParams.set(k,v);u.hash=hash;shareUrl.value=u.href;shareDialog.showModal();}
 function setOptions(el,values,placeholder){const prior=el.value;el.innerHTML=(placeholder===null?'':opt('',placeholder))+values.map(v=>opt(v)).join('');if([...el.options].some(o=>o.value===prior))el.value=prior;}
-for(const k of ['model','kind','proof']){setOptions($(k),[...new Set(C.map(e=>e[k]))].sort(),$(k).options[0].textContent);$(k).value=param.get(k)||''}
+for(const k of ['model','kind','proof']){setOptions($(k),[...new Set(C.map(e=>e[k]))].sort(),$(k).options[0].textContent);$(k).value=param.get(k)||'';if($(k).selectedIndex<0)$(k).selectedIndex=0}
 $('cap').insertAdjacentHTML('beforeend',D.categories.map(c=>opt(c.id,c.name)).join(''));
 for(const k of ['q','cap','sort'])$(k).value=param.get(k)||'';
 function updateOS(){setOptions($('os'),versions($('model').value),'Any OS')}
-updateOS();$('os').value=param.get('os')||'';
+updateOS();$('os').value=param.get('os')||'';if($('os').selectedIndex<0)$('os').selectedIndex=0;
 const filters=['q','model','os','cap','kind','proof','sort'];
 const search=Object.fromEntries(C.map(e=>[e.id,norm([e.id,e.name,e.author,e.alias,projects[D.byEntry[e.id]].name,e.feature,e.evidence,e.os].join(' '))]));
 const currentFilters=()=>Object.fromEntries(filters.map(k=>[k,$(k).value]));
@@ -44,14 +49,22 @@ const matches=C.filter(e=>(!f.model||e.model===f.model)&&(!f.os||e.versions?.inc
 const matched=new Set(matches.map(e=>e.id));let list=D.projects.map(p=>({p,rows:entries(p).filter(e=>matched.has(e.id))})).filter(x=>x.rows.length);
 if(f.sort==='hardware')list.sort((a,b)=>Number(b.rows.some(e=>e.proof==='Hardware reported'))-Number(a.rows.some(e=>e.proof==='Hardware reported')));
 if(f.sort==='recent'){const date=x=>D.updates.find(u=>x.p.entries.includes(u.entry))?.date??'';list.sort((a,b)=>date(b).localeCompare(date(a)))}
-$('result').textContent=`${list.length} projects · ${matches.length} matching records`;$('empty').hidden=!!list.length;
-const target=decodeURIComponent(location.hash.slice(1));$('entries').innerHTML=list.map(({p,rows})=>{const models=[...new Set(rows.map(e=>e.model))];const c=[...new Set(rows.flatMap(tags))].slice(0,4);let first=rows[0];return `<article class="project-card"><div class="project-heading"><div><h3><a href="${projectLink(p.id)}">${esc(p.name)}</a></h3><p class="small muted">${esc(models.join(' / '))} · ${rows.length}${rows.length!==p.entries.length?'/'+p.entries.length:''} record(s)</p></div>${watchButton(p.id)}</div><p class="project-preview">${esc(plain(first.feature).slice(0,240))}${plain(first.feature).length>240?'…':''}</p><div class="chips">${c.map(id=>`<span class="pill">${esc(catName(id))}</span>`).join('')}</div><details class="project-expand" data-project="${esc(p.id)}" ${opened.has(p.id)||rows.some(e=>e.id===target)?'open':''}><summary>Inspect ${rows.length} matching build${rows.length===1?'':'s'} · ${rows.filter(e=>e.proof==='Hardware reported').length} hardware reported</summary>${rows.map(card).join('')}</details></article>`}).join('');
+$('result').textContent=`${list.length} project${list.length===1?'':'s'} · ${matches.length} matching record${matches.length===1?'':'s'}`;$('empty').hidden=!!list.length;
+let target='';try{target=decodeURIComponent(location.hash.slice(1))}catch{};$('entries').innerHTML=list.map(({p,rows})=>{const models=[...new Set(rows.map(e=>e.model))];const c=[...new Set(rows.flatMap(tags))].slice(0,4);let first=rows[0];return `<article class="project-card"><div class="project-heading"><div><h3><a href="${projectLink(p.id)}">${esc(p.name)}</a></h3><p class="small muted">${esc(models.join(' / '))} · ${rows.length}${rows.length!==p.entries.length?'/'+p.entries.length:''} record(s)</p></div>${watchButton(p.id)}</div><p class="project-preview">${esc(plain(first.feature).slice(0,240))}${plain(first.feature).length>240?'…':''}</p><div class="chips">${c.map(id=>`<span class="pill">${esc(catName(id))}</span>`).join('')}</div><details class="project-expand" data-project="${esc(p.id)}" ${opened.has(p.id)||rows.some(e=>e.id===target)?'open':''}><summary>Inspect ${rows.length} matching build${rows.length===1?'':'s'} · ${rows.filter(e=>e.proof==='Hardware reported').length} hardware reported</summary>${rows.map(card).join('')}</details></article>`}).join('');
 document.querySelectorAll('.project-expand').forEach(el=>el.addEventListener('toggle',()=>el.open?opened.add(el.dataset.project):opened.delete(el.dataset.project)));
 }
 $('filters').addEventListener('submit',e=>e.preventDefault());
 $('filters').addEventListener('input',e=>{if(e.target.id==='model')updateOS();renderCatalog()});
 $('filters').addEventListener('reset',e=>{e.preventDefault();filters.forEach(k=>$(k).value='');updateOS();opened.clear();renderCatalog()});
-function renderCompare(){ $('compare-count').textContent=compare.length?String(compare.length):''; const rows=compare.map(id=>byId[id]);$('compare-results').innerHTML=rows.length?`<table class="comparison"><thead><tr><th scope="col">Attribute</th>${rows.map(e=>`<th scope="col"><a href="${projectLink(D.byEntry[e.id],e.id)}">${esc(e.name)}</a><div><button data-compare="${esc(e.id)}">Remove</button></div></th>`).join('')}</tr></thead><tbody>${[['Device',e=>esc(e.model)],['Stock OS & prerequisites',e=>esc(plain(e.os))],['Type',e=>esc(e.kind)],['Features',e=>esc(plain(e.feature))],['Evidence classification',proof],['Test scope & known limits',e=>esc(plain(e.evidence))],['Installation / source',e=>safeLink(e.source.label,e.source.url)],['Project & release references',e=>`<a href="${projectLink(D.byEntry[e.id],e.id)}">Project details →</a>`]].map(([label,fn])=>`<tr><th scope="row">${label}</th>${rows.map(e=>`<td>${fn(e)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<div class="empty-note">Select builds in the catalog or use the selector above to begin.</div>';updateUrl({compare:compare.join(',')});}
+const comparisonFields=[['Device',e=>esc(e.model)],['Stock OS & prerequisites',e=>esc(plain(e.os))],['Type',e=>esc(e.kind)],['Features',e=>esc(plain(e.feature))],['Evidence classification',proof],['Test scope & known limits',e=>esc(plain(e.evidence))],['Installation / source',e=>safeLink(e.source.label,e.source.url)],['Project & release references',e=>`<a href="${projectLink(D.byEntry[e.id],e.id)}">Project details →</a>`]];
+function renderCompare(){
+ $('compare-count').textContent=compare.length?String(compare.length):'';const rows=compare.map(id=>byId[id]);
+ const buildLink=e=>`<a href="${projectLink(D.byEntry[e.id],e.id)}">${esc(e.name)}</a>`;
+ const remove=e=>`<button data-compare="${esc(e.id)}" aria-label="Remove ${esc(e.name)} from comparison">Remove</button>`;
+ $('compare-results').innerHTML=rows.length?`<table class="comparison"><thead><tr><th scope="col">Attribute</th>${rows.map(e=>`<th scope="col">${buildLink(e)}<div>${remove(e)}</div></th>`).join('')}</tr></thead><tbody>${comparisonFields.map(([label,fn])=>`<tr><th scope="row">${label}</th>${rows.map(e=>`<td>${fn(e)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<div class="empty-note">Select builds in the catalog or use the selector above to begin.</div>';
+ $('compare-mobile').innerHTML=rows.length?`<div class="compare-selected" aria-label="Selected builds">${rows.map(e=>`<div>${buildLink(e)}${remove(e)}</div>`).join('')}</div>${comparisonFields.map(([label,fn],i)=>`<section class="compare-attribute"><h3>${label}</h3>${rows.map(e=>`<div class="compare-value"><strong>${esc(e.name)}</strong><div>${fn(e)}</div></div>`).join('')}</section>`).join('')}`:'<div class="empty-note">Select builds in the catalog or use the selector above to begin.</div>';
+ updateUrl({compare:compare.join(',')});
+}
 $('compare-picker').insertAdjacentHTML('beforeend',D.projects.map(p=>`<optgroup label="${esc(p.name)}">${entries(p).map(e=>opt(e.id,e.name+' · '+e.model)).join('')}</optgroup>`).join(''));
 function toggleCompare(id){if(!byId[id])return;if(compare.includes(id))compare=compare.filter(x=>x!==id);else if(compare.length<4)compare.push(id);else {notify('Compare up to four builds. Remove one first.');return}renderCompare();syncButtons()}
 $('add-compare').onclick=()=>{const id=$('compare-picker').value;if(id&&!compare.includes(id))toggleCompare(id)};
@@ -59,19 +72,19 @@ $('clear-compare').onclick=()=>{compare=[];renderCompare();syncButtons()};
 $('share-compare').onclick=()=>share('compare',{compare:compare.join(',')});
 $('plan-model').value=['Digitakt II','Digitakt MK1'].includes(param.get('pm'))?param.get('pm'):'Digitakt II';
 function planOS(){setOptions($('plan-os'),versions($('plan-model').value),'Select OS')}
-planOS();$('plan-os').value=param.get('po')||'';
+planOS();$('plan-os').value=param.get('po')||'';if($('plan-os').selectedIndex<0)$('plan-os').selectedIndex=0;
 $('plan-proof').value=param.get('pe')==='all'?'all':'hardware';
 const wanted=new Set((param.get('pf')??'').split(',').filter(id=>D.features.some(f=>f.id===id)));
 $('plan-features').innerHTML=D.features.map(f=>`<label class="check"><input type="checkbox" value="${f.id}" ${wanted.has(f.id)?'checked':''}> ${esc(f.name)}</label>`).join('');
 const planValues=()=>({pm:$('plan-model').value,po:$('plan-os').value,pe:$('plan-proof').value,pf:[...wanted].join(',')});
 function renderPlan(sync=true){const v=planValues();if(sync)updateUrl(v);const model=v.pm,os=v.po,fs=[...wanted];
-if(!os||!fs.length){$('plan-results').innerHTML='<h3>Your firmware matches</h3><p class="empty-note">Select your stock OS and at least one desired feature to see build-specific matches.</p>';return;}
+if(!os||!fs.length){$('view-plan-results').hidden=true;$('plan-summary').textContent='';$('plan-results').innerHTML='<h3>Your firmware matches</h3><p class="empty-note">Select your stock OS and at least one desired feature to see build-specific matches.</p>';return;}
 const candidates=C.map(e=>({e,found:covered(e,fs,os),status:support(e,model,os)})).filter(x=>x.found.length);
 const exact=candidates.filter(x=>x.status==='Listed OS'&&x.found.length===fs.length&&['Firmware','Module'].includes(x.e.kind));
 const eligible=x=>v.pe==='all'||x.e.proof==='Hardware reported';
 const row=x=>`<article class="plan-match"><div class="build-title"><h4><a href="${projectLink(D.byEntry[x.e.id],x.e.id)}">${esc(x.e.name)}</a></h4>${proof(x.e)}</div><p>${esc(x.status)} · ${x.found.length}/${fs.length} requested features · ${esc(x.e.kind)}</p><p class="muted small">${esc(plain(x.e.os))}</p><div class="chips">${x.found.map(id=>`<span class="pill">${esc(featureName(id))}</span>`).join('')}</div><p class="small">${esc(plain(x.e.evidence))}</p>${compareButton(x.e.id)}</article>`;
 const full=exact.filter(eligible);const partial=candidates.filter(x=>x.status==='Listed OS'&&!full.includes(x)&&eligible(x)&&['Firmware','Module'].includes(x.e.kind)).sort((a,b)=>b.found.length-a.found.length);const uncertain=candidates.filter(x=>x.e.model===model&&(x.status==='Unknown OS'||!['Firmware','Module'].includes(x.e.kind)||!eligible(x))&&x.status!=='OS not listed');
-const other=candidates.filter(x=>x.status==='Different device'||x.status==='OS not listed');
+const other=candidates.filter(x=>x.status==='Different device'||x.status==='OS not listed');$('view-plan-results').hidden=false;$('plan-summary').textContent=full.length+' full · '+partial.length+' partial matching records';
 $('plan-results').innerHTML=`<h3>${full.length?full.length+' single-record match'+(full.length===1?'':'es'):'No single-record match'}</h3><p class="muted">Documented features for ${esc(model)} OS ${esc(os)}. Even a full feature match is not a guarantee of build-wide physical testing or simultaneous operation. Verify source requirements.</p>${full.map(row).join('')}${partial.length?'<h3>Partial matches · inspect alternatives</h3>'+partial.map(row).join(''):''}<div class="notice"><strong>Combination status: unverified.</strong> The planner never infers co-installability from OS overlap or matching tags. Use only combinations explicitly supported by the developer's documentation.</div>${uncertain.length?'<details><summary>Unverified / excluded evidence ('+uncertain.length+')</summary>'+uncertain.map(row).join('')+'</details>':''}${other.length?'<details><summary>Other device or OS not listed ('+other.length+')</summary>'+other.map(row).join('')+'</details>':''}`;}
 $('plan-model').onchange=()=>{planOS();renderPlan()};$('plan-os').onchange=$('plan-proof').onchange=()=>renderPlan();
 $('plan-features').onchange=e=>{if(e.target.type==='checkbox'){e.target.checked?wanted.add(e.target.value):wanted.delete(e.target.value);renderPlan()}};
