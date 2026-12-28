@@ -19,7 +19,14 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const home='http://127.0.0.1:'+server.address().port+base;
 const manifest=JSON.parse(await fs.readFile(path.join(root,'discovery.json'),'utf8'));
 const stats=async p=>await p.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
-async function noOverflow(p,label){let {width,scrollWidth}=await stats(p);assert(scrollWidth<=width+1,label+' horizontal overflow '+scrollWidth+' > '+width)}
+async function noOverflow(p,label){
+ const {width,scrollWidth}=await stats(p);
+ if(scrollWidth>width+1){
+  const offenders=await p.evaluate(()=>Array.from(document.querySelectorAll('body *')).map(el=>({tag:el.tagName,id:el.id,cls:String(el.className),right:Math.round(el.getBoundingClientRect().right+window.scrollX),width:Math.round(el.getBoundingClientRect().width),scroll:el.scrollWidth})).filter(x=>x.width&&x.right>document.documentElement.clientWidth+1).sort((a,b)=>b.right-a.right).slice(0,16));
+  console.error(label,'overflow offenders',JSON.stringify(offenders));
+ }
+ assert(scrollWidth<=width+1,label+' horizontal overflow '+scrollWidth+' > '+width);
+}
 async function select(p,selector,value){await p.locator(selector).selectOption(value)}
 async function click(p,selector){await p.locator(selector).click()}
 async function check(p,selector){await p.locator(selector).check()}
@@ -41,7 +48,7 @@ async function exercise(browserType,options,label,desktop=false){
     assert.equal(await p.locator('#cap').inputValue(),'ambient');
     await click(p,'#filters button[type="reset"]');
     await p.locator('#q').fill('macro-mode');assert.equal(await p.locator('.project-card').count(),1);
-    await click(p,'.project-expand > summary');await click(p,'.project-card .compare-button');
+    await click(p,'.project-expand > summary');await noOverflow(p,label+' open project card');await click(p,'.project-card .compare-button');
     assert.equal(await p.locator('#compare-count').textContent(),'1');
     await click(p,'.project-card .watch-button');
     assert((await p.locator('#saved-projects').innerText()).includes('macro-mode'));
