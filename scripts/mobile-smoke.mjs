@@ -22,7 +22,7 @@ const stats=async p=>await p.evaluate(()=>({width:document.documentElement.clien
 async function noOverflow(p,label){
  const {width,scrollWidth}=await stats(p);
  if(scrollWidth>width+1){
-  const offenders=await p.evaluate(()=>Array.from(document.querySelectorAll('body *')).map(el=>({tag:el.tagName,id:el.id,cls:String(el.className),right:Math.round(el.getBoundingClientRect().right+window.scrollX),width:Math.round(el.getBoundingClientRect().width),scroll:el.scrollWidth})).filter(x=>x.width&&x.right>document.documentElement.clientWidth+1).sort((a,b)=>b.right-a.right).slice(0,16));
+  const offenders=await p.evaluate(()=>Array.from(document.querySelectorAll('body *')).map(el=>({tag:el.tagName,id:el.id,cls:String(el.className),right:Math.round(el.getBoundingClientRect().right+window.scrollX),width:Math.round(el.getBoundingClientRect().width),scroll:el.scrollWidth,client:el.clientWidth})).filter(x=>x.width&&(x.right>document.documentElement.clientWidth+1||x.scroll>x.client+2)).sort((a,b)=>b.right-a.right).slice(0,16));
   console.error(label,'overflow offenders',JSON.stringify(offenders));
  }
  assert(scrollWidth<=width+1,label+' horizontal overflow '+scrollWidth+' > '+width);
@@ -52,7 +52,7 @@ async function exercise(browserType,options,label,desktop=false){
     assert.equal(await p.locator('#compare-count').textContent(),'1');
     await click(p,'.project-card .watch-button');
     assert((await p.locator('#saved-projects').innerText()).includes('macro-mode'));
-    await select(p,'#compare-picker','advanced-sequencer-0-2-6');await click(p,'#add-compare');
+    await p.locator('#compare-search').fill('advanced sequencer');await click(p,'#compare-suggestions button[data-compare="advanced-sequencer-0-2-6"]');
     assert.equal(await p.locator('#compare-count').textContent(),'2');
     if(desktop)assert(await p.locator('#compare-results').isVisible());
     else {assert(await p.locator('#compare-mobile').isVisible());assert(!(await p.locator('#compare-results').isVisible()));}

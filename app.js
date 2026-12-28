@@ -65,9 +65,15 @@ function renderCompare(){
  $('compare-mobile').innerHTML=rows.length?`<div class="compare-selected" aria-label="Selected builds">${rows.map(e=>`<div>${buildLink(e)}${remove(e)}</div>`).join('')}</div>${comparisonFields.map(([label,fn],i)=>`<section class="compare-attribute"><h3>${label}</h3>${rows.map(e=>`<div class="compare-value"><strong>${esc(e.name)}</strong><div>${fn(e)}</div></div>`).join('')}</section>`).join('')}`:'<div class="empty-note">Select builds in the catalog or use the selector above to begin.</div>';
  updateUrl({compare:compare.join(',')});
 }
-$('compare-picker').insertAdjacentHTML('beforeend',D.projects.map(p=>`<optgroup label="${esc(p.name)}">${entries(p).map(e=>opt(e.id,e.name+' · '+e.model)).join('')}</optgroup>`).join(''));
+function renderCompareSuggestions(){
+ const q=norm($('compare-search').value).trim().split(/\s+/).filter(Boolean);
+ if(!q.length){$('compare-suggestions').innerHTML='';return}
+ const matches=C.filter(e=>q.every(t=>norm([e.name,e.model,e.id,e.author??'',projects[D.byEntry[e.id]].name].join(' ')).includes(t)));
+ $('compare-suggestions').innerHTML=matches.slice(0,8).map(e=>`<div class="compare-suggestion"><div><strong>${esc(e.name)}</strong><small>${esc(e.model)} · ${esc(e.kind)}</small></div>${compareButton(e.id)}</div>`).join('')+(matches.length>8?`<p class="muted small">${matches.length-8} more results. Narrow the search to find a specific build.</p>`:matches.length?'':'<p class="muted small">No builds match this search.</p>');
+}
+$('compare-search').addEventListener('input',renderCompareSuggestions);
 function toggleCompare(id){if(!byId[id])return;if(compare.includes(id))compare=compare.filter(x=>x!==id);else if(compare.length<4)compare.push(id);else {notify('Compare up to four builds. Remove one first.');return}renderCompare();syncButtons()}
-$('add-compare').onclick=()=>{const id=$('compare-picker').value;if(id&&!compare.includes(id))toggleCompare(id)};
+
 $('clear-compare').onclick=()=>{compare=[];renderCompare();syncButtons()};
 $('share-compare').onclick=()=>share('compare',{compare:compare.join(',')});
 $('plan-model').value=['Digitakt II','Digitakt MK1'].includes(param.get('pm'))?param.get('pm'):'Digitakt II';

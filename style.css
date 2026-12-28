@@ -95,3 +95,13 @@
   .build-title>div{flex:1 1 150px;min-width:0}
   .build-title .pill{max-width:100%;white-space:normal}
 }
+.compare-picker-controls{max-width:650px;min-width:0;margin:14px 0}
+.compare-picker-controls input{width:100%;min-width:0}
+.compare-suggestions{display:grid;gap:7px;margin-top:8px;min-width:0}
+.compare-suggestion{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.compare-suggestion small{display:block;color:var(--muted);font-size:12px}
+.compare-suggestion strong{display:block;overflow-wrap:anywhere}
+@media(max-width:600px){
+  body{overflow-x:clip}
+  .compare-picker-controls,.compare-suggestions,.compare-suggestion{max-width:100%;min-width:0}
+}
